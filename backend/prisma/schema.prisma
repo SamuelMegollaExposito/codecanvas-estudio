@@ -1,0 +1,194 @@
+// CodeCanvas data model.
+//
+// Full-text search lives in PostgreSQL itself: `snippets.search_vector` is a tsvector column
+// kept up to date by a trigger (see the init migration) and indexed with GIN.
+// Prisma cannot express triggers, so the column is declared as `Unsupported("tsvector")`
+// and queried through `$queryRaw` in the search repository.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Distinguishes plain source code from renderable HTML/CSS/JS components.
+enum SnippetKind {
+  SNIPPET
+  COMPONENT
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique @db.VarChar(32)
+  email        String   @unique @db.VarChar(254)
+  passwordHash String   @map("password_hash")
+  displayName  String   @map("display_name") @db.VarChar(64)
+  bio          String?  @db.VarChar(280)
+  avatarUrl    String?  @map("avatar_url")
+  githubUrl    String?  @map("github_url")
+  websiteUrl   String?  @map("website_url")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  snippets    Snippet[]
+  versions    SnippetVersion[]
+  likes       Like[]
+  comments    Comment[]
+  collections Collection[]
+  followers   Follow[]         @relation("following")
+  following   Follow[]         @relation("follower")
+
+  @@map("users")
+}
+
+/// Directed edge of the social graph: `follower` follows `following`.
+model Follow {
+  followerId  String   @map("follower_id")
+  followingId String   @map("following_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  follower  User @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+  @@map("follows")
+}
+
+model Snippet {
+  id          String      @id @default(cuid())
+  title       String      @db.VarChar(120)
+  description String      @default("") @db.VarChar(500)
+  kind        SnippetKind
+  /// Lower-case language id (typescript, cpp, python, html...). Components always use "html".
+  language    String      @db.VarChar(32)
+  /// Optional framework / flavour badge (react, tailwind, vanilla, cpp20...).
+  framework   String?     @db.VarChar(32)
+  tags        String[]    @default([])
+  /// Source for SNIPPET kind.
+  code        String      @default("")
+  /// HTML / CSS / JS panes for COMPONENT kind.
+  html        String      @default("")
+  css         String      @default("")
+  js          String      @default("")
+  isPublic    Boolean     @default(true) @map("is_public")
+
+  /// Denormalised counters: cheap to read in feeds, updated atomically in transactions.
+  likeCount    Int @default(0) @map("like_count")
+  forkCount    Int @default(0) @map("fork_count")
+  commentCount Int @default(0) @map("comment_count")
+  viewCount    Int @default(0) @map("view_count")
+
+  currentVersion Int @default(1) @map("current_version")
+
+  authorId     String  @map("author_id")
+  forkedFromId String? @map("forked_from_id")
+
+  /// Maintained by the `snippets_search_vector_update` trigger. Never written by the app.
+  searchVector Unsupported("tsvector")? @map("search_vector")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  author     User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  forkedFrom Snippet?         @relation("forks", fields: [forkedFromId], references: [id], onDelete: SetNull)
+  forks      Snippet[]        @relation("forks")
+  versions   SnippetVersion[]
+  likes      Like[]
+  comments   Comment[]
+  items      CollectionItem[]
+
+  @@index([authorId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc), id])
+  @@index([likeCount(sort: Desc), id])
+  @@index([language])
+  @@index([searchVector], type: Gin)
+  @@map("snippets")
+}
+
+/// Immutable snapshot of a snippet's content at a given version number.
+model SnippetVersion {
+  id          String   @id @default(cuid())
+  snippetId   String   @map("snippet_id")
+  version     Int
+  title       String   @db.VarChar(120)
+  description String   @default("") @db.VarChar(500)
+  language    String   @db.VarChar(32)
+  code        String   @default("")
+  html        String   @default("")
+  css         String   @default("")
+  js          String   @default("")
+  message     String   @default("") @db.VarChar(200)
+  authorId    String   @map("author_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  snippet Snippet @relation(fields: [snippetId], references: [id], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@unique([snippetId, version])
+  @@map("snippet_versions")
+}
+
+model Like {
+  userId    String   @map("user_id")
+  snippetId String   @map("snippet_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  snippet Snippet @relation(fields: [snippetId], references: [id], onDelete: Cascade)
+
+  @@id([userId, snippetId])
+  @@index([snippetId])
+  @@map("likes")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  body      String   @db.VarChar(1000)
+  snippetId String   @map("snippet_id")
+  authorId  String   @map("author_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  snippet Snippet @relation(fields: [snippetId], references: [id], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([snippetId, createdAt])
+  @@map("comments")
+}
+
+/// Named group of bookmarked snippets ("CSS Buttons", "C++ Algorithms"...).
+model Collection {
+  id           String   @id @default(cuid())
+  name         String   @db.VarChar(80)
+  description  String   @default("") @db.VarChar(300)
+  isPublic     Boolean  @default(true) @map("is_public")
+  ownerId      String   @map("owner_id")
+  forkedFromId String?  @map("forked_from_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  owner      User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  forkedFrom Collection?      @relation("collectionForks", fields: [forkedFromId], references: [id], onDelete: SetNull)
+  forks      Collection[]     @relation("collectionForks")
+  items      CollectionItem[]
+
+  @@unique([ownerId, name])
+  @@map("collections")
+}
+
+model CollectionItem {
+  collectionId String   @map("collection_id")
+  snippetId    String   @map("snippet_id")
+  addedAt      DateTime @default(now()) @map("added_at")
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  snippet    Snippet    @relation(fields: [snippetId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, snippetId])
+  @@index([snippetId])
+  @@map("collection_items")
+}
