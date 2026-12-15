@@ -8,6 +8,19 @@ import type { CacheStore } from './infrastructure/cache/cache-store';
 import { authRoutes } from './modules/auth/auth.routes';
 import { AuthService } from './modules/auth/auth.service';
 import { BcryptPasswordHasher } from './modules/auth/password-hasher';
+import { collectionRoutes } from './modules/collections/collection.routes';
+import { CollectionService } from './modules/collections/collection.service';
+import { metaRoutes } from './modules/meta/meta.routes';
+import { SearchRepository } from './modules/search/search.repository';
+import { searchRoutes } from './modules/search/search.routes';
+import { SearchService } from './modules/search/search.service';
+import { SnippetRepository } from './modules/snippets/snippet.repository';
+import { snippetRoutes } from './modules/snippets/snippet.routes';
+import { SnippetService } from './modules/snippets/snippet.service';
+import { socialRoutes } from './modules/social/social.routes';
+import { SocialService } from './modules/social/social.service';
+import { userRoutes } from './modules/users/user.routes';
+import { UserService } from './modules/users/user.service';
 import { authPlugin } from './plugins/auth';
 import { errorHandler } from './shared/errors/error-handler';
 
@@ -26,7 +39,7 @@ export interface AppDependencies {
  * @returns A ready-to-listen Fastify instance.
  */
 export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> {
-  const { env, prisma } = deps;
+  const { env, prisma, cache } = deps;
 
   const app = Fastify({
     logger:
@@ -49,15 +62,34 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   await app.register(authPlugin, { secret: env.JWT_SECRET, expiresIn: env.JWT_EXPIRES_IN });
   app.setErrorHandler(errorHandler);
 
-  // ---- Composition root: wire concrete adapters into use cases ----
+  // ---- Composition root: the only place that knows concrete classes ----
+  // Repositories receive Prisma, services receive repositories/ports, routes receive services.
+  const snippetRepository = new SnippetRepository(prisma);
   const authService = new AuthService(prisma, new BcryptPasswordHasher(), (payload) => app.jwt.sign(payload));
+  const snippetService = new SnippetService(prisma, snippetRepository, cache);
+  const searchService = new SearchService(new SearchRepository(prisma), snippetRepository, snippetService);
+  const socialService = new SocialService(prisma, snippetService);
+  const userService = new UserService(prisma);
+  const collectionService = new CollectionService(prisma, snippetService);
 
-  app.get('/api/health', async () => {
+  // Health checks run every few seconds: keep them out of the info logs.
+  app.get('/api/health', { logLevel: 'warn' }, async () => {
     await prisma.$queryRaw`SELECT 1`;
     return { status: 'ok', service: 'codecanvas-api', time: new Date().toISOString() };
   });
 
   await app.register(authRoutes, { prefix: '/api/auth', service: authService });
+  await app.register(snippetRoutes, { prefix: '/api/snippets', service: snippetService });
+  await app.register(searchRoutes, { prefix: '/api/search', service: searchService });
+  await app.register(socialRoutes, { prefix: '/api', service: socialService });
+  await app.register(collectionRoutes, { prefix: '/api/collections', service: collectionService });
+  await app.register(userRoutes, {
+    prefix: '/api',
+    users: userService,
+    snippets: snippetService,
+    collections: collectionService,
+  });
+  await app.register(metaRoutes, { prefix: '/api/meta', snippets: snippetService });
 
   return app;
 }
