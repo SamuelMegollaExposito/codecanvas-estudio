@@ -4,5 +4,5 @@
     "sourceMap": false
   },
   "include": ["src", "prisma/seed"],
-  "exclude": ["tests", "vitest.config.ts", "node_modules", "dist"]
+  "exclude": ["tests", "vitest.config.mts", "node_modules", "dist"]
 }

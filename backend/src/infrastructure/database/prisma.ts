@@ -11,6 +11,8 @@ import { PrismaClient } from '@prisma/client';
 export function createPrismaClient(databaseUrl?: string): PrismaClient {
   return new PrismaClient({
     datasources: databaseUrl ? { db: { url: databaseUrl } } : undefined,
-    log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
+    // Query errors are re-thrown and logged once by the central error handler, so Prisma itself
+    // only reports warnings (expected P2002 conflicts would otherwise spam the logs).
+    log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['warn'],
   });
 }
