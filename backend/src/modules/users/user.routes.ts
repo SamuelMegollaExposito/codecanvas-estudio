@@ -26,7 +26,10 @@ interface Deps {
  *  - `GET    /users/:username/collections`  list
  *  - `GET    /me/collections?snippetId=`    own collections (+ "contains snippet" flag)
  */
-export const userRoutes: FastifyPluginAsync<Deps> = async (app, { users, snippets, collections }) => {
+export const userRoutes: FastifyPluginAsync<Deps> = async (
+  app,
+  { users, snippets, collections },
+) => {
   // Registered before `/users/:username` so "me" is not captured as a username.
   app.patch('/users/me', { preHandler: app.authenticate }, async (request) => {
     return users.updateProfile(requireViewer(request), updateProfileSchema.parse(request.body));

@@ -23,7 +23,10 @@ const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 export function sanitizePlainText(value: string, options: { multiline?: boolean } = {}): string {
   const withoutControl = value.replace(CONTROL_CHARS, '');
   if (options.multiline) {
-    return withoutControl.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    return withoutControl
+      .replace(/\r\n?/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
   }
   return withoutControl.replace(/\s+/g, ' ').trim();
 }

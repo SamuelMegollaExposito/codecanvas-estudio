@@ -30,7 +30,11 @@ export const createSnippetSchema = z
       ctx.addIssue({ code: 'custom', path: ['code'], message: 'A code snippet cannot be empty' });
     }
     if (value.kind === 'COMPONENT' && `${value.html}${value.css}${value.js}`.trim() === '') {
-      ctx.addIssue({ code: 'custom', path: ['html'], message: 'A component needs HTML, CSS or JS' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['html'],
+        message: 'A component needs HTML, CSS or JS',
+      });
     }
   });
 
@@ -59,7 +63,9 @@ export const listSnippetsQuerySchema = cursorQuerySchema.extend({
 });
 
 export const idParamsSchema = z.object({ id: z.string().min(1).max(64) });
-export const versionParamsSchema = idParamsSchema.extend({ version: z.coerce.number().int().positive() });
+export const versionParamsSchema = idParamsSchema.extend({
+  version: z.coerce.number().int().positive(),
+});
 
 export type CreateSnippetInput = z.infer<typeof createSnippetSchema>;
 export type UpdateSnippetInput = z.infer<typeof updateSnippetSchema>;

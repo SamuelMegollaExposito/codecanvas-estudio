@@ -26,7 +26,12 @@ export function SnippetCard({ snippet }: { snippet: Snippet }) {
           <PreviewThumbnail source={snippet} active={inView} />
         ) : (
           <>
-            <CodeBlock code={snippet.code} language={snippet.language} maxLines={14} className="h-full p-4" />
+            <CodeBlock
+              code={snippet.code}
+              language={snippet.language}
+              maxLines={14}
+              className="h-full p-4"
+            />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-surface to-transparent" />
           </>
         )}
@@ -44,10 +49,16 @@ export function SnippetCard({ snippet }: { snippet: Snippet }) {
         <h3 className="line-clamp-1 font-semibold tracking-tight transition-colors group-hover:text-accent">
           {snippet.title}
         </h3>
-        {snippet.description && <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted">{snippet.description}</p>}
+        {snippet.description && (
+          <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted">
+            {snippet.description}
+          </p>
+        )}
         <div className="mt-3 flex flex-wrap gap-1.5">
           <LanguageBadge language={snippet.language} />
-          {snippet.framework && <span className="text-[11px] leading-[22px] text-subtle">· {snippet.framework}</span>}
+          {snippet.framework && (
+            <span className="text-[11px] leading-[22px] text-subtle">· {snippet.framework}</span>
+          )}
           {snippet.forkedFrom && (
             <span className="inline-flex items-center gap-1 text-[11px] leading-[22px] text-subtle">
               <GitFork className="h-3 w-3" /> fork
@@ -66,7 +77,9 @@ export function SnippetCard({ snippet }: { snippet: Snippet }) {
           </Link>
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <Heart className={snippet.likedByMe ? 'h-3.5 w-3.5 fill-pink text-pink' : 'h-3.5 w-3.5'} />
+              <Heart
+                className={snippet.likedByMe ? 'h-3.5 w-3.5 fill-pink text-pink' : 'h-3.5 w-3.5'}
+              />
               {compactNumber(snippet.likeCount)}
             </span>
             <span className="flex items-center gap-1">
@@ -89,7 +102,13 @@ export function SnippetCard({ snippet }: { snippet: Snippet }) {
 }
 
 /** Masonry layout with CSS multi-columns: cards keep their natural height, no JS measuring. */
-export function SnippetGrid({ snippets, columns = 'sm:columns-2 xl:columns-3' }: { snippets: Snippet[]; columns?: string }) {
+export function SnippetGrid({
+  snippets,
+  columns = 'sm:columns-2 xl:columns-3',
+}: {
+  snippets: Snippet[];
+  columns?: string;
+}) {
   return (
     <div className={`columns-1 gap-4 ${columns}`}>
       {snippets.map((s) => (

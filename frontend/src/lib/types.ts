@@ -40,7 +40,11 @@ export interface Snippet {
   viewCount: number;
   currentVersion: number;
   author: PublicUser;
-  forkedFrom: { id: string; title: string; author: { username: string; displayName: string } } | null;
+  forkedFrom: {
+    id: string;
+    title: string;
+    author: { username: string; displayName: string };
+  } | null;
   createdAt: string;
   updatedAt: string;
   likedByMe: boolean;
@@ -100,7 +104,13 @@ export interface CollectionDetail extends CollectionSummary {
 }
 
 export interface Profile extends PublicUser {
-  stats: { followers: number; following: number; snippets: number; starsReceived: number; forksReceived: number };
+  stats: {
+    followers: number;
+    following: number;
+    snippets: number;
+    starsReceived: number;
+    forksReceived: number;
+  };
   languages: Array<{ language: string; count: number }>;
   followedByMe: boolean;
 }

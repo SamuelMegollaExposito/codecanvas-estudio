@@ -1,5 +1,17 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BarChart3, Calendar, FolderOpen, GitFork, Github, Globe, Code2, Pencil, Star, UserCheck, UserPlus } from 'lucide-react';
+import {
+  BarChart3,
+  Calendar,
+  FolderOpen,
+  GitFork,
+  Github,
+  Globe,
+  Code2,
+  Pencil,
+  Star,
+  UserCheck,
+  UserPlus,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { CollectionCard } from '@/components/collections/CollectionCard';
@@ -25,25 +37,45 @@ export default function ProfilePage() {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
 
-  const profile = useQuery({ queryKey: ['profile', username, user?.id], queryFn: () => api.users.profile(username) });
+  const profile = useQuery({
+    queryKey: ['profile', username, user?.id],
+    queryFn: () => api.users.profile(username),
+  });
   const snippets = useInfiniteQuery({
     queryKey: ['feed', 'user', username, user?.id],
     queryFn: ({ pageParam }) => api.users.snippets(username, pageParam),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
-  const collections = useQuery({ queryKey: ['collections', username, user?.id], queryFn: () => api.users.collections(username), enabled: tab === 'collections' });
+  const collections = useQuery({
+    queryKey: ['collections', username, user?.id],
+    queryFn: () => api.users.collections(username),
+    enabled: tab === 'collections',
+  });
 
   const follow = useMutation({
-    mutationFn: (p: Profile) => (p.followedByMe ? api.users.unfollow(username) : api.users.follow(username)),
+    mutationFn: (p: Profile) =>
+      p.followedByMe ? api.users.unfollow(username) : api.users.follow(username),
     onSuccess: (res) =>
       queryClient.setQueryData<Profile>(['profile', username, user?.id], (p) =>
-        p ? { ...p, followedByMe: res.following, stats: { ...p.stats, followers: res.followers } } : p,
+        p
+          ? { ...p, followedByMe: res.following, stats: { ...p.stats, followers: res.followers } }
+          : p,
       ),
   });
 
-  if (profile.isLoading) return <div className="mx-auto max-w-6xl px-4 py-10"><div className="skeleton h-56 rounded-2xl" /></div>;
-  if (!profile.data) return <div className="mx-auto max-w-3xl px-4 py-20"><EmptyState icon={UserPlus} title="User not found" /></div>;
+  if (profile.isLoading)
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        <div className="skeleton h-56 rounded-2xl" />
+      </div>
+    );
+  if (!profile.data)
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-20">
+        <EmptyState icon={UserPlus} title="User not found" />
+      </div>
+    );
 
   const p = profile.data;
   const isMe = user?.username === p.username;
@@ -56,7 +88,10 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 lg:px-10">
-      <div className="relative -mx-4 h-40 overflow-hidden sm:-mx-6 lg:-mx-10" style={{ background: gradientFor(p.username) }}>
+      <div
+        className="relative -mx-4 h-40 overflow-hidden sm:-mx-6 lg:-mx-10"
+        style={{ background: gradientFor(p.username) }}
+      >
         <div className="bg-grid absolute inset-0 opacity-60" />
         <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/30 to-transparent" />
       </div>
@@ -71,10 +106,20 @@ export default function ProfilePage() {
         </div>
         <div className="flex items-center gap-2">
           {isMe ? (
-            <Button onClick={() => setEditing(true)}><Pencil className="h-4 w-4" /> Edit profile</Button>
+            <Button onClick={() => setEditing(true)}>
+              <Pencil className="h-4 w-4" /> Edit profile
+            </Button>
           ) : user ? (
-            <Button variant={p.followedByMe ? 'secondary' : 'primary'} loading={follow.isPending} onClick={() => follow.mutate(p)}>
-              {p.followedByMe ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
+            <Button
+              variant={p.followedByMe ? 'secondary' : 'primary'}
+              loading={follow.isPending}
+              onClick={() => follow.mutate(p)}
+            >
+              {p.followedByMe ? (
+                <UserCheck className="h-4 w-4" />
+              ) : (
+                <UserPlus className="h-4 w-4" />
+              )}
               {p.followedByMe ? 'Following' : 'Follow'}
             </Button>
           ) : null}
@@ -86,17 +131,44 @@ export default function ProfilePage() {
           <section className="rounded-2xl border border-line bg-surface p-5">
             {p.bio && <p className="text-sm leading-relaxed">{p.bio}</p>}
             <div className="mt-4 flex gap-5 text-sm">
-              <span><b>{compactNumber(p.stats.followers)}</b> <span className="text-muted">followers</span></span>
-              <span><b>{compactNumber(p.stats.following)}</b> <span className="text-muted">following</span></span>
+              <span>
+                <b>{compactNumber(p.stats.followers)}</b>{' '}
+                <span className="text-muted">followers</span>
+              </span>
+              <span>
+                <b>{compactNumber(p.stats.following)}</b>{' '}
+                <span className="text-muted">following</span>
+              </span>
             </div>
             <ul className="mt-4 space-y-2 text-sm text-muted">
               {p.githubUrl && (
-                <li><a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-fg"><Github className="h-4 w-4" /> {p.githubUrl.replace(/^https?:\/\//, '')}</a></li>
+                <li>
+                  <a
+                    href={p.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 hover:text-fg"
+                  >
+                    <Github className="h-4 w-4" /> {p.githubUrl.replace(/^https?:\/\//, '')}
+                  </a>
+                </li>
               )}
               {p.websiteUrl && (
-                <li><a href={p.websiteUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-fg"><Globe className="h-4 w-4" /> {p.websiteUrl.replace(/^https?:\/\//, '')}</a></li>
+                <li>
+                  <a
+                    href={p.websiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 hover:text-fg"
+                  >
+                    <Globe className="h-4 w-4" /> {p.websiteUrl.replace(/^https?:\/\//, '')}
+                  </a>
+                </li>
               )}
-              <li className="flex items-center gap-2"><Calendar className="h-4 w-4" /> Joined {new Date(p.createdAt).toLocaleDateString('en', { month: 'long', year: 'numeric' })}</li>
+              <li className="flex items-center gap-2">
+                <Calendar className="h-4 w-4" /> Joined{' '}
+                {new Date(p.createdAt).toLocaleDateString('en', { month: 'long', year: 'numeric' })}
+              </li>
             </ul>
           </section>
 
@@ -111,7 +183,9 @@ export default function ProfilePage() {
           </section>
 
           <section className="rounded-2xl border border-line bg-surface p-5">
-            <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold"><BarChart3 className="h-4 w-4 text-cyan" /> Languages</h2>
+            <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold">
+              <BarChart3 className="h-4 w-4 text-cyan" /> Languages
+            </h2>
             <LanguageStats languages={p.languages} />
           </section>
         </aside>
@@ -122,30 +196,65 @@ export default function ProfilePage() {
               <button
                 key={t}
                 onClick={() => setParams(t === 'snippets' ? {} : { tab: t }, { replace: true })}
-                className={cn('-mb-px flex items-center gap-2 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium capitalize text-muted', tab === t && 'border-accent text-fg')}
+                className={cn(
+                  '-mb-px flex items-center gap-2 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium capitalize text-muted',
+                  tab === t && 'border-accent text-fg',
+                )}
               >
-                {t === 'snippets' ? <Code2 className="h-4 w-4" /> : <FolderOpen className="h-4 w-4" />} {t}
+                {t === 'snippets' ? (
+                  <Code2 className="h-4 w-4" />
+                ) : (
+                  <FolderOpen className="h-4 w-4" />
+                )}{' '}
+                {t}
               </button>
             ))}
           </div>
 
           {tab === 'snippets' ? (
-            snippets.isLoading ? <CardSkeletonGrid count={4} /> : items.length ? (
+            snippets.isLoading ? (
+              <CardSkeletonGrid count={4} />
+            ) : items.length ? (
               <>
                 <SnippetGrid snippets={items} columns="md:columns-2" />
                 {snippets.hasNextPage && (
-                  <div className="mt-4 text-center"><Button loading={snippets.isFetchingNextPage} onClick={() => snippets.fetchNextPage()}>Load more</Button></div>
+                  <div className="mt-4 text-center">
+                    <Button
+                      loading={snippets.isFetchingNextPage}
+                      onClick={() => snippets.fetchNextPage()}
+                    >
+                      Load more
+                    </Button>
+                  </div>
                 )}
               </>
             ) : (
-              <EmptyState icon={Code2} title="No snippets yet" action={isMe ? <Link to="/new" className="text-sm font-medium text-accent">Create your first one →</Link> : undefined} />
+              <EmptyState
+                icon={Code2}
+                title="No snippets yet"
+                action={
+                  isMe ? (
+                    <Link to="/new" className="text-sm font-medium text-accent">
+                      Create your first one →
+                    </Link>
+                  ) : undefined
+                }
+              />
             )
           ) : collections.isLoading ? (
             <CardSkeletonGrid count={2} />
           ) : collections.data?.length ? (
-            <div className="grid gap-5 pt-2 sm:grid-cols-2">{collections.data.map((c) => <CollectionCard key={c.id} collection={c} />)}</div>
+            <div className="grid gap-5 pt-2 sm:grid-cols-2">
+              {collections.data.map((c) => (
+                <CollectionCard key={c.id} collection={c} />
+              ))}
+            </div>
           ) : (
-            <EmptyState icon={FolderOpen} title="No collections yet" hint="Save snippets with the bookmark button to build collections." />
+            <EmptyState
+              icon={FolderOpen}
+              title="No collections yet"
+              hint="Save snippets with the bookmark button to build collections."
+            />
           )}
         </section>
       </div>
@@ -158,7 +267,12 @@ export default function ProfilePage() {
 function EditProfileDialog({ profile, onClose }: { profile: Profile; onClose: () => void }) {
   const queryClient = useQueryClient();
   const toast = useToast();
-  const [form, setForm] = useState({ displayName: profile.displayName, bio: profile.bio ?? '', githubUrl: profile.githubUrl ?? '', websiteUrl: profile.websiteUrl ?? '' });
+  const [form, setForm] = useState({
+    displayName: profile.displayName,
+    bio: profile.bio ?? '',
+    githubUrl: profile.githubUrl ?? '',
+    websiteUrl: profile.websiteUrl ?? '',
+  });
   const save = useMutation({
     mutationFn: () => api.users.updateMe({ ...form, bio: form.bio || null }),
     onSuccess: () => {
@@ -173,22 +287,43 @@ function EditProfileDialog({ profile, onClose }: { profile: Profile; onClose: ()
     <label className="block text-sm">
       <span className="mb-1.5 block text-muted">{label}</span>
       {key === 'bio' ? (
-        <textarea className="input h-auto resize-none py-2" rows={3} maxLength={280} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+        <textarea
+          className="input h-auto resize-none py-2"
+          rows={3}
+          maxLength={280}
+          value={form[key]}
+          onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+        />
       ) : (
-        <input className="input" placeholder={placeholder} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+        <input
+          className="input"
+          placeholder={placeholder}
+          value={form[key]}
+          onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+        />
       )}
     </label>
   );
   return (
     <Dialog open onClose={onClose} title="Edit profile">
-      <form className="space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+      <form
+        className="space-y-4 p-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate();
+        }}
+      >
         {field('displayName', 'Display name')}
         {field('bio', 'Bio')}
         {field('githubUrl', 'GitHub', 'https://github.com/you')}
         {field('websiteUrl', 'Website', 'https://you.dev')}
         <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="primary" loading={save.isPending}>Save</Button>
+          <Button type="button" variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" loading={save.isPending}>
+            Save
+          </Button>
         </div>
       </form>
     </Dialog>

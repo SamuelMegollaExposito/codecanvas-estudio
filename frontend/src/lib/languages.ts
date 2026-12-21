@@ -11,9 +11,21 @@ export interface LanguageUi {
 }
 
 export const LANGUAGE_UI: Record<string, LanguageUi> = {
-  typescript: { label: 'TypeScript', color: '#3178c6', monaco: 'typescript', shiki: 'tsx', extension: 'ts' },
+  typescript: {
+    label: 'TypeScript',
+    color: '#3178c6',
+    monaco: 'typescript',
+    shiki: 'tsx',
+    extension: 'ts',
+  },
   tsx: { label: 'TSX', color: '#3178c6', monaco: 'typescript', shiki: 'tsx', extension: 'tsx' },
-  javascript: { label: 'JavaScript', color: '#f7df1e', monaco: 'javascript', shiki: 'jsx', extension: 'js' },
+  javascript: {
+    label: 'JavaScript',
+    color: '#f7df1e',
+    monaco: 'javascript',
+    shiki: 'jsx',
+    extension: 'js',
+  },
   jsx: { label: 'JSX', color: '#f7df1e', monaco: 'javascript', shiki: 'jsx', extension: 'jsx' },
   html: { label: 'HTML', color: '#e34f26', monaco: 'html', shiki: 'html', extension: 'html' },
   css: { label: 'CSS', color: '#2965f1', monaco: 'css', shiki: 'css', extension: 'css' },
@@ -32,11 +44,29 @@ export const LANGUAGE_UI: Record<string, LanguageUi> = {
   sql: { label: 'SQL', color: '#e38c00', monaco: 'sql', shiki: 'sql', extension: 'sql' },
   json: { label: 'JSON', color: '#8b8b8b', monaco: 'json', shiki: 'json', extension: 'json' },
   yaml: { label: 'YAML', color: '#cb171e', monaco: 'yaml', shiki: 'yaml', extension: 'yml' },
-  markdown: { label: 'Markdown', color: '#6b7280', monaco: 'markdown', shiki: 'markdown', extension: 'md' },
-  dockerfile: { label: 'Dockerfile', color: '#2496ed', monaco: 'dockerfile', shiki: 'docker', extension: 'dockerfile' },
+  markdown: {
+    label: 'Markdown',
+    color: '#6b7280',
+    monaco: 'markdown',
+    shiki: 'markdown',
+    extension: 'md',
+  },
+  dockerfile: {
+    label: 'Dockerfile',
+    color: '#2496ed',
+    monaco: 'dockerfile',
+    shiki: 'docker',
+    extension: 'dockerfile',
+  },
 };
 
-const FALLBACK: LanguageUi = { label: 'Text', color: '#6b7280', monaco: 'plaintext', shiki: 'text', extension: 'txt' };
+const FALLBACK: LanguageUi = {
+  label: 'Text',
+  color: '#6b7280',
+  monaco: 'plaintext',
+  shiki: 'text',
+  extension: 'txt',
+};
 
 /** Returns UI metadata for a language id, with a neutral fallback. */
 export function languageUi(id: string): LanguageUi {

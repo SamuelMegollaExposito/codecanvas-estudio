@@ -48,7 +48,9 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
         : {
             level: env.LOG_LEVEL,
             transport:
-              env.NODE_ENV === 'development' ? { target: 'pino-pretty', options: { singleLine: true } } : undefined,
+              env.NODE_ENV === 'development'
+                ? { target: 'pino-pretty', options: { singleLine: true } }
+                : undefined,
           },
     bodyLimit: 512 * 1024, // 512 KB is plenty for a snippet and caps abuse.
   });
@@ -65,9 +67,15 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   // ---- Composition root: the only place that knows concrete classes ----
   // Repositories receive Prisma, services receive repositories/ports, routes receive services.
   const snippetRepository = new SnippetRepository(prisma);
-  const authService = new AuthService(prisma, new BcryptPasswordHasher(), (payload) => app.jwt.sign(payload));
+  const authService = new AuthService(prisma, new BcryptPasswordHasher(), (payload) =>
+    app.jwt.sign(payload),
+  );
   const snippetService = new SnippetService(prisma, snippetRepository, cache);
-  const searchService = new SearchService(new SearchRepository(prisma), snippetRepository, snippetService);
+  const searchService = new SearchService(
+    new SearchRepository(prisma),
+    snippetRepository,
+    snippetService,
+  );
   const socialService = new SocialService(prisma, snippetService);
   const userService = new UserService(prisma);
   const collectionService = new CollectionService(prisma, snippetService);

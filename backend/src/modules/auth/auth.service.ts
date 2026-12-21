@@ -53,7 +53,10 @@ export class AuthService {
       },
       select: publicUserSelect,
     });
-    return { token: this.signToken({ sub: user.id, username: user.username }), user: toPublicUser(user) };
+    return {
+      token: this.signToken({ sub: user.id, username: user.username }),
+      user: toPublicUser(user),
+    };
   }
 
   /**
@@ -70,7 +73,10 @@ export class AuthService {
     });
     const valid = user ? await this.hasher.verify(input.password, user.passwordHash) : false;
     if (!user || !valid) throw new UnauthorizedError('Invalid credentials');
-    return { token: this.signToken({ sub: user.id, username: user.username }), user: toPublicUser(user) };
+    return {
+      token: this.signToken({ sub: user.id, username: user.username }),
+      user: toPublicUser(user),
+    };
   }
 
   /**

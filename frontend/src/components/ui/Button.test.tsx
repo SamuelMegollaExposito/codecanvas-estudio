@@ -10,7 +10,11 @@ describe('Button', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(onClick).toHaveBeenCalledOnce();
 
-    rerender(<Button onClick={onClick} loading>Save</Button>);
+    rerender(
+      <Button onClick={onClick} loading>
+        Save
+      </Button>,
+    );
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 });

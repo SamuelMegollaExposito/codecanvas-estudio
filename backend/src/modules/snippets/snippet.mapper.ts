@@ -34,7 +34,11 @@ export interface SnippetDto {
   viewCount: number;
   currentVersion: number;
   author: PublicUserDto;
-  forkedFrom: { id: string; title: string; author: { username: string; displayName: string } } | null;
+  forkedFrom: {
+    id: string;
+    title: string;
+    author: { username: string; displayName: string };
+  } | null;
   createdAt: string;
   updatedAt: string;
 }

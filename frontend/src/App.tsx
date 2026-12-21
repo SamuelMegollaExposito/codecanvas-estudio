@@ -30,7 +30,11 @@ function NotFound() {
         icon={Compass}
         title="404 — this page does not exist"
         hint="The link may be broken or the snippet was deleted."
-        action={<Link to="/" className={buttonClasses('primary')}>Back to explore</Link>}
+        action={
+          <Link to="/" className={buttonClasses('primary')}>
+            Back to explore
+          </Link>
+        }
       />
     </div>
   );

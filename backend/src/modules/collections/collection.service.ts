@@ -88,7 +88,10 @@ export class CollectionService {
   async getById(id: string, viewerId: string | null): Promise<CollectionDetailDto> {
     const row = await this.requireVisible(id, viewerId);
     const items = await this.prisma.collectionItem.findMany({
-      where: { collectionId: id, snippet: { OR: [{ isPublic: true }, { authorId: viewerId ?? '' }] } },
+      where: {
+        collectionId: id,
+        snippet: { OR: [{ isPublic: true }, { authorId: viewerId ?? '' }] },
+      },
       orderBy: { addedAt: 'desc' },
       include: { snippet: { include: snippetInclude } },
     });
@@ -102,7 +105,10 @@ export class CollectionService {
   }
 
   /** @throws {ConflictError} When the owner already has a collection with that name. */
-  async create(ownerId: string, input: z.infer<typeof createCollectionSchema>): Promise<CollectionSummaryDto> {
+  async create(
+    ownerId: string,
+    input: z.infer<typeof createCollectionSchema>,
+  ): Promise<CollectionSummaryDto> {
     try {
       const row = await this.prisma.collection.create({
         data: {
@@ -152,7 +158,8 @@ export class CollectionService {
   async addItem(id: string, userId: string, snippetId: string): Promise<{ added: true }> {
     await this.requireOwned(id, userId);
     const snippet = await this.prisma.snippet.findUnique({ where: { id: snippetId } });
-    if (!snippet || (!snippet.isPublic && snippet.authorId !== userId)) throw new NotFoundError('Snippet');
+    if (!snippet || (!snippet.isPublic && snippet.authorId !== userId))
+      throw new NotFoundError('Snippet');
     await this.prisma.$transaction([
       this.prisma.collectionItem.upsert({
         where: { collectionId_snippetId: { collectionId: id, snippetId } },
@@ -223,7 +230,10 @@ export class CollectionService {
       { timeout: 20_000, isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted },
     );
 
-    const row = await this.prisma.collection.findUniqueOrThrow({ where: { id: newId }, include: summaryInclude });
+    const row = await this.prisma.collection.findUniqueOrThrow({
+      where: { id: newId },
+      include: summaryInclude,
+    });
     return toSummary(row, userId);
   }
 
@@ -234,14 +244,22 @@ export class CollectionService {
   }
 
   private async requireOwned(id: string, userId: string): Promise<void> {
-    const row = await this.prisma.collection.findUnique({ where: { id }, select: { ownerId: true } });
+    const row = await this.prisma.collection.findUnique({
+      where: { id },
+      select: { ownerId: true },
+    });
     if (!row) throw new NotFoundError('Collection');
-    if (row.ownerId !== userId) throw new ForbiddenError('Only the owner can modify this collection');
+    if (row.ownerId !== userId)
+      throw new ForbiddenError('Only the owner can modify this collection');
   }
 }
 
 /** Finds `base`, `base 2`, `base 3`... that is still free for this owner. */
-async function availableName(tx: Prisma.TransactionClient, ownerId: string, base: string): Promise<string> {
+async function availableName(
+  tx: Prisma.TransactionClient,
+  ownerId: string,
+  base: string,
+): Promise<string> {
   const trimmed = base.slice(0, 74);
   const taken = await tx.collection.findMany({
     where: { ownerId, name: { startsWith: trimmed } },

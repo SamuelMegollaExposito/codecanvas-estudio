@@ -19,7 +19,10 @@ import {
  *  - `DELETE /:id/items/:snippetId`   remove bookmark
  *  - `POST   /:id/fork?deep=true`     transactional fork
  */
-export const collectionRoutes: FastifyPluginAsync<{ service: CollectionService }> = async (app, { service }) => {
+export const collectionRoutes: FastifyPluginAsync<{ service: CollectionService }> = async (
+  app,
+  { service },
+) => {
   app.post('/', { preHandler: app.authenticate }, async (request, reply) => {
     const input = createCollectionSchema.parse(request.body);
     return reply.status(201).send(await service.create(requireViewer(request), input));
@@ -48,7 +51,9 @@ export const collectionRoutes: FastifyPluginAsync<{ service: CollectionService }
   });
 
   app.delete('/:id/items/:snippetId', { preHandler: app.authenticate }, async (request, reply) => {
-    const { id, snippetId } = idParamsSchema.extend({ snippetId: z.string().min(1) }).parse(request.params);
+    const { id, snippetId } = idParamsSchema
+      .extend({ snippetId: z.string().min(1) })
+      .parse(request.params);
     await service.removeItem(id, requireViewer(request), snippetId);
     return reply.status(204).send();
   });

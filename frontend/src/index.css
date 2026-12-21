@@ -77,7 +77,12 @@
   }
   .skeleton {
     @apply animate-shimmer rounded-md;
-    background: linear-gradient(90deg, rgb(var(--elevated)) 0%, rgb(var(--line)) 50%, rgb(var(--elevated)) 100%);
+    background: linear-gradient(
+      90deg,
+      rgb(var(--elevated)) 0%,
+      rgb(var(--line)) 50%,
+      rgb(var(--elevated)) 100%
+    );
     background-size: 800px 100%;
   }
 }

@@ -24,7 +24,10 @@ export class MemoryCacheStore implements CacheStore {
   }
 
   async set(key: string, value: unknown, ttlSeconds: number): Promise<void> {
-    this.entries.set(key, { value: JSON.stringify(value), expiresAt: Date.now() + ttlSeconds * 1000 });
+    this.entries.set(key, {
+      value: JSON.stringify(value),
+      expiresAt: Date.now() + ttlSeconds * 1000,
+    });
   }
 
   async del(...keys: string[]): Promise<void> {

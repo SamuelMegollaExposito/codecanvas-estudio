@@ -24,11 +24,19 @@ interface LivePreviewProps {
  * Renders a component inside an isolated sandbox iframe with a Desktop / Tablet / Mobile switch.
  * See `lib/sandbox.ts` for the security model.
  */
-export function LivePreview({ source, onConsole, showToolbar = true, className }: LivePreviewProps) {
+export function LivePreview({
+  source,
+  onConsole,
+  showToolbar = true,
+  className,
+}: LivePreviewProps) {
   const [device, setDevice] = useState<Device>('desktop');
   const [reloadKey, setReloadKey] = useState(0);
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const doc = useMemo(() => buildSandboxDocument(source, { bridge: Boolean(onConsole) }), [source, onConsole]);
+  const doc = useMemo(
+    () => buildSandboxDocument(source, { bridge: Boolean(onConsole) }),
+    [source, onConsole],
+  );
 
   useEffect(() => {
     if (!onConsole) return;

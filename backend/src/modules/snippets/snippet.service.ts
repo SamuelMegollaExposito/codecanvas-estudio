@@ -12,7 +12,12 @@ import {
   type SnippetVersionDto,
   type SnippetViewDto,
 } from './snippet.mapper';
-import { FEED_ORDER, pickContent, type SnippetContent, type SnippetRepository } from './snippet.repository';
+import {
+  FEED_ORDER,
+  pickContent,
+  type SnippetContent,
+  type SnippetRepository,
+} from './snippet.repository';
 import type { CreateSnippetInput, ListSnippetsQuery, UpdateSnippetInput } from './snippet.schemas';
 
 /** Seconds a single snippet stays in Redis. */
@@ -73,7 +78,10 @@ export class SnippetService {
    *
    * @throws {BadRequestError} When `following` is requested anonymously.
    */
-  async list(query: ListSnippetsQuery, viewerId: string | null): Promise<CursorPage<SnippetViewDto>> {
+  async list(
+    query: ListSnippetsQuery,
+    viewerId: string | null,
+  ): Promise<CursorPage<SnippetViewDto>> {
     const where: Prisma.SnippetWhereInput = {
       isPublic: true,
       ...(query.kind ? { kind: query.kind } : {}),
@@ -83,11 +91,15 @@ export class SnippetService {
     let page: CursorPage<SnippetDto>;
     if (query.feed === 'trending') {
       const filters = `${query.kind ?? 'all'}:${query.language ?? 'all'}`;
-      page = await remember(this.cache, cacheKeys.trending(query.cursor, query.limit, filters), TRENDING_TTL, () =>
-        this.page(where, FEED_ORDER.trending, query),
+      page = await remember(
+        this.cache,
+        cacheKeys.trending(query.cursor, query.limit, filters),
+        TRENDING_TTL,
+        () => this.page(where, FEED_ORDER.trending, query),
       );
     } else if (query.feed === 'following') {
-      if (!viewerId) throw new BadRequestError('Sign in to see the snippets of the people you follow');
+      if (!viewerId)
+        throw new BadRequestError('Sign in to see the snippets of the people you follow');
       where.author = { followers: { some: { followerId: viewerId } } };
       page = await this.page(where, FEED_ORDER.recent, query);
     } else {
@@ -103,7 +115,10 @@ export class SnippetService {
     cursor: string | undefined,
     limit: number,
   ): Promise<CursorPage<SnippetViewDto>> {
-    const where: Prisma.SnippetWhereInput = { authorId, ...(authorId === viewerId ? {} : { isPublic: true }) };
+    const where: Prisma.SnippetWhereInput = {
+      authorId,
+      ...(authorId === viewerId ? {} : { isPublic: true }),
+    };
     const page = await this.page(where, FEED_ORDER.recent, { cursor, limit });
     return { items: await this.withViewerState(page.items, viewerId), nextCursor: page.nextCursor };
   }
@@ -157,7 +172,10 @@ export class SnippetService {
    */
   async update(id: string, userId: string, input: UpdateSnippetInput): Promise<SnippetViewDto> {
     const current = await this.requireOwned(id, userId);
-    const next: SnippetContent = this.cleanContent({ ...pickContent(current), ...stripUndefined(input) });
+    const next: SnippetContent = this.cleanContent({
+      ...pickContent(current),
+      ...stripUndefined(input),
+    });
     if (current.kind === 'COMPONENT') next.language = 'html';
     const changed = VERSIONED_FIELDS.some((f) => next[f] !== current[f]);
 
@@ -178,7 +196,8 @@ export class SnippetService {
             snippetId: id,
             version: updated.currentVersion,
             authorId: userId,
-            message: sanitizePlainText(input.message ?? '') || `Update to v${updated.currentVersion}`,
+            message:
+              sanitizePlainText(input.message ?? '') || `Update to v${updated.currentVersion}`,
             ...next,
           },
         });
@@ -209,7 +228,11 @@ export class SnippetService {
   }
 
   /** One version snapshot. */
-  async getVersion(id: string, version: number, viewerId: string | null): Promise<SnippetVersionDto> {
+  async getVersion(
+    id: string,
+    version: number,
+    viewerId: string | null,
+  ): Promise<SnippetVersionDto> {
     await this.requireVisible(id, viewerId);
     const v = await this.repo.findVersion(id, version);
     if (!v) throw new NotFoundError('Version');
@@ -259,7 +282,8 @@ export class SnippetService {
   async fork(id: string, userId: string, db?: Prisma.TransactionClient): Promise<SnippetViewDto> {
     const run = async (tx: Prisma.TransactionClient): Promise<SnippetRow> => {
       const source = await this.repo.findById(id, tx);
-      if (!source || (!source.isPublic && source.authorId !== userId)) throw new NotFoundError('Snippet');
+      if (!source || (!source.isPublic && source.authorId !== userId))
+        throw new NotFoundError('Snippet');
 
       const fork = await this.repo.create(
         {
@@ -314,7 +338,11 @@ export class SnippetService {
       viewerId,
       items.map((s) => s.id),
     );
-    return items.map((s) => ({ ...s, likedByMe: state.liked.has(s.id), bookmarkedByMe: state.bookmarked.has(s.id) }));
+    return items.map((s) => ({
+      ...s,
+      likedByMe: state.liked.has(s.id),
+      bookmarkedByMe: state.bookmarked.has(s.id),
+    }));
   }
 
   /** Removes a snippet and every list that may contain it from the cache. */
@@ -351,7 +379,8 @@ export class SnippetService {
   private async requireOwned(id: string, userId: string): Promise<SnippetRow> {
     const row = await this.repo.findById(id);
     if (!row) throw new NotFoundError('Snippet');
-    if (row.authorId !== userId) throw new ForbiddenError('Only the author can modify this snippet');
+    if (row.authorId !== userId)
+      throw new ForbiddenError('Only the author can modify this snippet');
     return row;
   }
 

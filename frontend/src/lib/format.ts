@@ -1,6 +1,8 @@
 /** Compact number: 950 → "950", 1200 → "1.2k", 3400000 → "3.4M". */
 export function compactNumber(n: number): string {
-  return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n).toLowerCase();
+  return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
+    .format(n)
+    .toLowerCase();
 }
 
 const UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [

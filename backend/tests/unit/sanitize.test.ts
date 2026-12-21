@@ -28,7 +28,20 @@ describe('sanitizeCode', () => {
 
 describe('sanitizeTags', () => {
   it('normalises, deduplicates and limits tags', () => {
-    const tags = sanitizeTags(['CSS', 'css', ' Glass Morphism ', 'c++', '<x>', '', 'a', 'b', 'c', 'd', 'e', 'f']);
+    const tags = sanitizeTags([
+      'CSS',
+      'css',
+      ' Glass Morphism ',
+      'c++',
+      '<x>',
+      '',
+      'a',
+      'b',
+      'c',
+      'd',
+      'e',
+      'f',
+    ]);
     expect(tags).toEqual(['css', 'glass-morphism', 'c++', 'x', 'a', 'b', 'c', 'd']);
   });
 });

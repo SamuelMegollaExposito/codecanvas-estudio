@@ -34,22 +34,34 @@ describe.skipIf(!hasTestDb)('Auth API', () => {
   });
 
   it('validates the payload with Zod (400)', async () => {
-    const res = await ctx.http.post('/api/auth/register').send({ username: 'x', password: '1' }).expect(400);
+    const res = await ctx.http
+      .post('/api/auth/register')
+      .send({ username: 'x', password: '1' })
+      .expect(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 
   it('logs in with email or username', async () => {
-    await ctx.http.post('/api/auth/login').send({ identifier: 'ada@test.dev', password: 'supersecret' }).expect(200);
+    await ctx.http
+      .post('/api/auth/login')
+      .send({ identifier: 'ada@test.dev', password: 'supersecret' })
+      .expect(200);
     const res = await ctx.http
       .post('/api/auth/login')
       .send({ identifier: 'ada_dev', password: 'supersecret' })
       .expect(200);
-    const me = await ctx.http.get('/api/auth/me').set('Authorization', `Bearer ${res.body.token}`).expect(200);
+    const me = await ctx.http
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${res.body.token}`)
+      .expect(200);
     expect(me.body.email).toBe('ada@test.dev');
   });
 
   it('returns a generic 401 on wrong credentials', async () => {
-    const res = await ctx.http.post('/api/auth/login').send({ identifier: 'ada_dev', password: 'nope' }).expect(401);
+    const res = await ctx.http
+      .post('/api/auth/login')
+      .send({ identifier: 'ada_dev', password: 'nope' })
+      .expect(401);
     expect(res.body.error.message).toBe('Invalid credentials');
   });
 

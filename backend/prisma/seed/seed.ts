@@ -54,7 +54,10 @@ function revisionsOf(s: SeedSnippet): SeedRevision[] {
  * @param options.force - Truncate tables before seeding.
  * @returns `true` when data was inserted, `false` when the database was already seeded.
  */
-export async function seed(prisma: PrismaClient, options: { force?: boolean } = {}): Promise<boolean> {
+export async function seed(
+  prisma: PrismaClient,
+  options: { force?: boolean } = {},
+): Promise<boolean> {
   if (options.force) await reset(prisma);
   else if (await prisma.user.findUnique({ where: { username: 'nova' } })) return false;
 
@@ -133,15 +136,23 @@ export async function seed(prisma: PrismaClient, options: { force?: boolean } = 
   });
 
   for (const [key, likers] of Object.entries(seedLikes)) {
-    await prisma.like.createMany({ data: likers.map((u) => ({ userId: userId(u), snippetId: snippetId(key) })) });
-    await prisma.snippet.update({ where: { id: snippetId(key) }, data: { likeCount: likers.length } });
+    await prisma.like.createMany({
+      data: likers.map((u) => ({ userId: userId(u), snippetId: snippetId(key) })),
+    });
+    await prisma.snippet.update({
+      where: { id: snippetId(key) },
+      data: { likeCount: likers.length },
+    });
   }
 
   for (const c of seedComments) {
     await prisma.comment.create({
       data: { body: c.body, snippetId: snippetId(c.snippet), authorId: userId(c.author) },
     });
-    await prisma.snippet.update({ where: { id: snippetId(c.snippet) }, data: { commentCount: { increment: 1 } } });
+    await prisma.snippet.update({
+      where: { id: snippetId(c.snippet) },
+      data: { commentCount: { increment: 1 } },
+    });
   }
 
   // ---- Collections ----
@@ -204,7 +215,9 @@ if (require.main === module) {
   const force = process.argv.includes('--reset');
   seed(prisma, { force })
     .then((inserted) => {
-      console.info(inserted ? '[seed] Demo data inserted.' : '[seed] Database already seeded, skipping.');
+      console.info(
+        inserted ? '[seed] Demo data inserted.' : '[seed] Database already seeded, skipping.',
+      );
     })
     .catch((err) => {
       console.error('[seed] Failed:', err);

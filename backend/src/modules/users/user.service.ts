@@ -59,7 +59,10 @@ export class UserService {
       this.prisma.follow.count({ where: { followingId: user.id } }),
       this.prisma.follow.count({ where: { followerId: user.id } }),
       this.prisma.snippet.count({ where: publicSnippets }),
-      this.prisma.snippet.aggregate({ where: publicSnippets, _sum: { likeCount: true, forkCount: true } }),
+      this.prisma.snippet.aggregate({
+        where: publicSnippets,
+        _sum: { likeCount: true, forkCount: true },
+      }),
       this.prisma.snippet.groupBy({
         by: ['language'],
         where: publicSnippets,
@@ -93,8 +96,12 @@ export class UserService {
       where: { id: userId },
       data: {
         ...input,
-        ...(input.displayName !== undefined ? { displayName: sanitizePlainText(input.displayName) } : {}),
-        ...(input.bio !== undefined ? { bio: input.bio === null ? null : sanitizePlainText(input.bio) } : {}),
+        ...(input.displayName !== undefined
+          ? { displayName: sanitizePlainText(input.displayName) }
+          : {}),
+        ...(input.bio !== undefined
+          ? { bio: input.bio === null ? null : sanitizePlainText(input.bio) }
+          : {}),
       },
       select: publicUserSelect,
     });
@@ -105,7 +112,10 @@ export class UserService {
    * Follows a user. Idempotent (duplicate edge → P2002 ignored).
    * @throws {BadRequestError} When trying to follow yourself.
    */
-  async follow(followerId: string, username: string): Promise<{ following: true; followers: number }> {
+  async follow(
+    followerId: string,
+    username: string,
+  ): Promise<{ following: true; followers: number }> {
     const target = await this.requireUser(username);
     if (target.id === followerId) throw new BadRequestError('You cannot follow yourself');
     try {
@@ -113,14 +123,23 @@ export class UserService {
     } catch (err) {
       if (!(err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002')) throw err;
     }
-    return { following: true, followers: await this.prisma.follow.count({ where: { followingId: target.id } }) };
+    return {
+      following: true,
+      followers: await this.prisma.follow.count({ where: { followingId: target.id } }),
+    };
   }
 
   /** Unfollows a user. Idempotent. */
-  async unfollow(followerId: string, username: string): Promise<{ following: false; followers: number }> {
+  async unfollow(
+    followerId: string,
+    username: string,
+  ): Promise<{ following: false; followers: number }> {
     const target = await this.requireUser(username);
     await this.prisma.follow.deleteMany({ where: { followerId, followingId: target.id } });
-    return { following: false, followers: await this.prisma.follow.count({ where: { followingId: target.id } }) };
+    return {
+      following: false,
+      followers: await this.prisma.follow.count({ where: { followingId: target.id } }),
+    };
   }
 
   /** Paginated followers (`direction = 'followers'`) or followed users (`'following'`). */

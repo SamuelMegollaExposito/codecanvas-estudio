@@ -33,7 +33,10 @@ export function Dialog({ open, onClose, title, children, className, bare }: Dial
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]">
-      <div className="absolute inset-0 animate-fade-in bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div
+        className="absolute inset-0 animate-fade-in bg-black/60 backdrop-blur-sm"
+        onClick={onClose}
+      />
       <div
         role="dialog"
         aria-modal="true"
@@ -46,7 +49,11 @@ export function Dialog({ open, onClose, title, children, className, bare }: Dial
         {!bare && (
           <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
             <h2 className="text-[15px] font-semibold">{title}</h2>
-            <button onClick={onClose} className="rounded-md p-1 text-muted hover:bg-elevated hover:text-fg" aria-label="Close">
+            <button
+              onClick={onClose}
+              className="rounded-md p-1 text-muted hover:bg-elevated hover:text-fg"
+              aria-label="Close"
+            >
               <X className="h-4 w-4" />
             </button>
           </div>

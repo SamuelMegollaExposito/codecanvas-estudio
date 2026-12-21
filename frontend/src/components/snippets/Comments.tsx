@@ -19,7 +19,10 @@ export function Comments({ snippet }: { snippet: Snippet }) {
   const toast = useToast();
   const queryClient = useQueryClient();
   const [body, setBody] = useState('');
-  const comments = useQuery({ queryKey: ['comments', snippet.id], queryFn: () => api.snippets.comments(snippet.id) });
+  const comments = useQuery({
+    queryKey: ['comments', snippet.id],
+    queryFn: () => api.snippets.comments(snippet.id),
+  });
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['comments', snippet.id] });
@@ -33,7 +36,10 @@ export function Comments({ snippet }: { snippet: Snippet }) {
     },
     onError: (e) => toast(e instanceof ApiError ? e.message : 'Could not comment', 'error'),
   });
-  const remove = useMutation({ mutationFn: (id: string) => api.snippets.deleteComment(id), onSuccess: refresh });
+  const remove = useMutation({
+    mutationFn: (id: string) => api.snippets.deleteComment(id),
+    onSuccess: refresh,
+  });
 
   return (
     <section className="rounded-2xl border border-line bg-surface">
@@ -54,7 +60,9 @@ export function Comments({ snippet }: { snippet: Snippet }) {
                 </Link>{' '}
                 <span className="text-subtle">· {timeAgo(c.createdAt)}</span>
               </p>
-              <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-fg/90">{c.body}</p>
+              <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-fg/90">
+                {c.body}
+              </p>
             </div>
             {user && (user.id === c.author.id || user.id === snippet.author.id) && (
               <button
@@ -67,7 +75,11 @@ export function Comments({ snippet }: { snippet: Snippet }) {
             )}
           </li>
         ))}
-        {comments.data?.length === 0 && <li className="px-5 py-8 text-center text-sm text-muted">No comments yet. Start the conversation!</li>}
+        {comments.data?.length === 0 && (
+          <li className="px-5 py-8 text-center text-sm text-muted">
+            No comments yet. Start the conversation!
+          </li>
+        )}
       </ul>
       {user ? (
         <form
@@ -92,7 +104,10 @@ export function Comments({ snippet }: { snippet: Snippet }) {
         </form>
       ) : (
         <p className="border-t border-line px-5 py-4 text-sm text-muted">
-          <Link to="/login" className="font-medium text-accent hover:underline">Sign in</Link> to join the conversation.
+          <Link to="/login" className="font-medium text-accent hover:underline">
+            Sign in
+          </Link>{' '}
+          to join the conversation.
         </p>
       )}
     </section>

@@ -37,7 +37,10 @@ export function useHotkey(combo: string, handler: (e: KeyboardEvent) => void): v
  * `true` once the element entered the viewport (stays true). Used to mount heavy iframes lazily
  * and to trigger infinite scrolling.
  */
-export function useInView<T extends Element>(rootMargin = '200px', once = true): [RefObject<T>, boolean] {
+export function useInView<T extends Element>(
+  rootMargin = '200px',
+  once = true,
+): [RefObject<T>, boolean] {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(false);
   useEffect(() => {

@@ -3,7 +3,13 @@ import { CollectionService } from '../../src/modules/collections/collection.serv
 import { SnippetRepository } from '../../src/modules/snippets/snippet.repository';
 import { SnippetService } from '../../src/modules/snippets/snippet.service';
 import { codeSnippet, component, createSnippet } from '../helpers/fixtures';
-import { createTestContext, hasTestDb, registerUser, resetDatabase, type TestContext } from '../helpers/test-app';
+import {
+  createTestContext,
+  hasTestDb,
+  registerUser,
+  resetDatabase,
+  type TestContext,
+} from '../helpers/test-app';
 
 describe.skipIf(!hasTestDb)('Transactional forks (ACID)', () => {
   let ctx: TestContext;
@@ -20,9 +26,16 @@ describe.skipIf(!hasTestDb)('Transactional forks (ACID)', () => {
 
   it('forks a snippet: copy + version 1 + origin reference + counter', async () => {
     const original = await createSnippet(ctx, author.auth, codeSnippet({ code: 'original' }));
-    await ctx.http.patch(`/api/snippets/${original.id}`).set(author.auth).send({ code: 'improved' }).expect(200);
+    await ctx.http
+      .patch(`/api/snippets/${original.id}`)
+      .set(author.auth)
+      .send({ code: 'improved' })
+      .expect(200);
 
-    const fork = await ctx.http.post(`/api/snippets/${original.id}/fork`).set(forker.auth).expect(201);
+    const fork = await ctx.http
+      .post(`/api/snippets/${original.id}/fork`)
+      .set(forker.auth)
+      .expect(201);
     expect(fork.body).toMatchObject({
       code: 'improved',
       currentVersion: 1,
@@ -45,14 +58,32 @@ describe.skipIf(!hasTestDb)('Transactional forks (ACID)', () => {
   it('forks a collection shallowly (same snippets) with a unique name', async () => {
     const a = await createSnippet(ctx, author.auth, component({ title: 'A' }));
     const b = await createSnippet(ctx, author.auth, component({ title: 'B' }));
-    const col = await ctx.http.post('/api/collections').set(author.auth).send({ name: 'UI Kit' }).expect(201);
+    const col = await ctx.http
+      .post('/api/collections')
+      .set(author.auth)
+      .send({ name: 'UI Kit' })
+      .expect(201);
     for (const s of [a, b]) {
-      await ctx.http.post(`/api/collections/${col.body.id}/items`).set(author.auth).send({ snippetId: s.id }).expect(201);
+      await ctx.http
+        .post(`/api/collections/${col.body.id}/items`)
+        .set(author.auth)
+        .send({ snippetId: s.id })
+        .expect(201);
     }
 
-    const f1 = await ctx.http.post(`/api/collections/${col.body.id}/fork`).set(forker.auth).expect(201);
-    const f2 = await ctx.http.post(`/api/collections/${col.body.id}/fork`).set(forker.auth).expect(201);
-    expect(f1.body).toMatchObject({ name: 'UI Kit (fork)', itemCount: 2, forkedFrom: { id: col.body.id } });
+    const f1 = await ctx.http
+      .post(`/api/collections/${col.body.id}/fork`)
+      .set(forker.auth)
+      .expect(201);
+    const f2 = await ctx.http
+      .post(`/api/collections/${col.body.id}/fork`)
+      .set(forker.auth)
+      .expect(201);
+    expect(f1.body).toMatchObject({
+      name: 'UI Kit (fork)',
+      itemCount: 2,
+      forkedFrom: { id: col.body.id },
+    });
     expect(f2.body.name).toBe('UI Kit (fork) 2');
 
     const detail = await ctx.http.get(`/api/collections/${f1.body.id}`).expect(200);
@@ -61,21 +92,43 @@ describe.skipIf(!hasTestDb)('Transactional forks (ACID)', () => {
 
   it('forks a collection deeply: every snippet is cloned to the new owner', async () => {
     const s = await createSnippet(ctx, author.auth, codeSnippet({ title: 'Deep one' }));
-    const col = await ctx.http.post('/api/collections').set(author.auth).send({ name: 'Deep' }).expect(201);
-    await ctx.http.post(`/api/collections/${col.body.id}/items`).set(author.auth).send({ snippetId: s.id }).expect(201);
+    const col = await ctx.http
+      .post('/api/collections')
+      .set(author.auth)
+      .send({ name: 'Deep' })
+      .expect(201);
+    await ctx.http
+      .post(`/api/collections/${col.body.id}/items`)
+      .set(author.auth)
+      .send({ snippetId: s.id })
+      .expect(201);
 
-    const fork = await ctx.http.post(`/api/collections/${col.body.id}/fork?deep=true`).set(forker.auth).expect(201);
+    const fork = await ctx.http
+      .post(`/api/collections/${col.body.id}/fork?deep=true`)
+      .set(forker.auth)
+      .expect(201);
     const detail = await ctx.http.get(`/api/collections/${fork.body.id}`).expect(200);
     expect(detail.body.items).toHaveLength(1);
-    expect(detail.body.items[0]).toMatchObject({ author: { username: 'forker' }, forkedFrom: { id: s.id } });
+    expect(detail.body.items[0]).toMatchObject({
+      author: { username: 'forker' },
+      forkedFrom: { id: s.id },
+    });
   });
 
   it('rolls back everything when one step of a deep fork fails', async () => {
     const s1 = await createSnippet(ctx, author.auth, codeSnippet({ title: 'R1' }));
     const s2 = await createSnippet(ctx, author.auth, codeSnippet({ title: 'R2' }));
-    const col = await ctx.http.post('/api/collections').set(author.auth).send({ name: 'Rollback' }).expect(201);
+    const col = await ctx.http
+      .post('/api/collections')
+      .set(author.auth)
+      .send({ name: 'Rollback' })
+      .expect(201);
     for (const s of [s1, s2]) {
-      await ctx.http.post(`/api/collections/${col.body.id}/items`).set(author.auth).send({ snippetId: s.id }).expect(201);
+      await ctx.http
+        .post(`/api/collections/${col.body.id}/items`)
+        .set(author.auth)
+        .send({ snippetId: s.id })
+        .expect(201);
     }
 
     // Same services as production, but the 2nd snippet fork explodes mid-transaction.
@@ -92,7 +145,9 @@ describe.skipIf(!hasTestDb)('Transactional forks (ACID)', () => {
     await expect(collections.fork(col.body.id, forker.id, true)).rejects.toThrow('Simulated crash');
 
     expect(await ctx.prisma.snippet.count()).toBe(before); // the 1st fork was rolled back too
-    expect(await ctx.prisma.collection.count({ where: { name: { startsWith: 'Rollback (fork)' } } })).toBe(0);
+    expect(
+      await ctx.prisma.collection.count({ where: { name: { startsWith: 'Rollback (fork)' } } }),
+    ).toBe(0);
     const counters = await ctx.prisma.snippet.findMany({ where: { id: { in: [s1.id, s2.id] } } });
     expect(counters.every((c) => c.forkCount === 0)).toBe(true);
   });

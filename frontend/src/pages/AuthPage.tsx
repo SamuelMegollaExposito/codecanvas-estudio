@@ -38,7 +38,14 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const input = (key: keyof typeof form, label: string, type = 'text', autoComplete?: string) => (
     <label className="block">
       <span className="mb-1.5 block text-[13px] text-muted">{label}</span>
-      <input className="input h-10" type={type} autoComplete={autoComplete} required value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+      <input
+        className="input h-10"
+        type={type}
+        autoComplete={autoComplete}
+        required
+        value={form[key]}
+        onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+      />
     </label>
   );
 
@@ -47,11 +54,25 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <div className="pointer-events-none absolute left-1/4 top-1/4 h-80 w-80 rounded-full bg-accent/20 blur-[100px]" />
       <div className="pointer-events-none absolute bottom-1/4 right-1/4 h-72 w-72 rounded-full bg-cyan/15 blur-[100px]" />
       <div className="relative w-full max-w-sm animate-scale-in">
-        <div className="mb-8 flex justify-center"><Logo /></div>
+        <div className="mb-8 flex justify-center">
+          <Logo />
+        </div>
         <div className="rounded-2xl border border-line bg-surface/90 p-7 shadow-2xl backdrop-blur-xl">
-          <h1 className="text-xl font-semibold tracking-tight">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
-          <p className="mt-1 text-sm text-muted">{mode === 'login' ? 'Sign in to like, fork and publish.' : 'Join and start sharing live components.'}</p>
-          <form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+          <h1 className="text-xl font-semibold tracking-tight">
+            {mode === 'login' ? 'Welcome back' : 'Create your account'}
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            {mode === 'login'
+              ? 'Sign in to like, fork and publish.'
+              : 'Join and start sharing live components.'}
+          </p>
+          <form
+            className="mt-6 space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit();
+            }}
+          >
             {mode === 'login' ? (
               input('identifier', 'Email or username', 'text', 'username')
             ) : (
@@ -60,9 +81,23 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                 {input('email', 'Email', 'email', 'email')}
               </>
             )}
-            {input('password', 'Password', 'password', mode === 'login' ? 'current-password' : 'new-password')}
-            {error && <p className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
-            <Button type="submit" variant="primary" className="w-full justify-center" loading={loading}>
+            {input(
+              'password',
+              'Password',
+              'password',
+              mode === 'login' ? 'current-password' : 'new-password',
+            )}
+            {error && (
+              <p className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+                {error}
+              </p>
+            )}
+            <Button
+              type="submit"
+              variant="primary"
+              className="w-full justify-center"
+              loading={loading}
+            >
               {mode === 'login' ? 'Sign in' : 'Create account'}
             </Button>
           </form>
@@ -77,7 +112,10 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         </div>
         <p className="mt-5 text-center text-sm text-muted">
           {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
-          <Link to={mode === 'login' ? '/register' : '/login'} className="font-medium text-accent hover:underline">
+          <Link
+            to={mode === 'login' ? '/register' : '/login'}
+            className="font-medium text-accent hover:underline"
+          >
             {mode === 'login' ? 'Sign up' : 'Sign in'}
           </Link>
         </p>

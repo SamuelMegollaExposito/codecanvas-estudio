@@ -42,7 +42,10 @@ export class SocialService {
     try {
       await this.prisma.$transaction([
         this.prisma.like.create({ data: { userId, snippetId } }),
-        this.prisma.snippet.update({ where: { id: snippetId }, data: { likeCount: { increment: 1 } } }),
+        this.prisma.snippet.update({
+          where: { id: snippetId },
+          data: { likeCount: { increment: 1 } },
+        }),
       ]);
     } catch (err) {
       if (!(err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002')) throw err;
@@ -56,7 +59,10 @@ export class SocialService {
     await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.like.deleteMany({ where: { userId, snippetId } });
       if (count > 0) {
-        await tx.snippet.update({ where: { id: snippetId }, data: { likeCount: { decrement: count } } });
+        await tx.snippet.update({
+          where: { id: snippetId },
+          data: { likeCount: { decrement: count } },
+        });
       }
     });
     await this.snippets.invalidateSnippet(snippetId);
@@ -83,7 +89,10 @@ export class SocialService {
         data: { snippetId, authorId: userId, body: sanitizePlainText(body, { multiline: true }) },
         include: { author: { select: publicUserSelect } },
       }),
-      this.prisma.snippet.update({ where: { id: snippetId }, data: { commentCount: { increment: 1 } } }),
+      this.prisma.snippet.update({
+        where: { id: snippetId },
+        data: { commentCount: { increment: 1 } },
+      }),
     ]);
     await this.snippets.invalidateSnippet(snippetId);
     return toCommentDto(comment);
@@ -99,16 +108,23 @@ export class SocialService {
       include: { snippet: { select: { authorId: true } } },
     });
     if (!comment) throw new NotFoundError('Comment');
-    if (comment.authorId !== userId && comment.snippet.authorId !== userId) throw new ForbiddenError();
+    if (comment.authorId !== userId && comment.snippet.authorId !== userId)
+      throw new ForbiddenError();
     await this.prisma.$transaction([
       this.prisma.comment.delete({ where: { id: commentId } }),
-      this.prisma.snippet.update({ where: { id: comment.snippetId }, data: { commentCount: { decrement: 1 } } }),
+      this.prisma.snippet.update({
+        where: { id: comment.snippetId },
+        data: { commentCount: { decrement: 1 } },
+      }),
     ]);
     await this.snippets.invalidateSnippet(comment.snippetId);
   }
 
   private async likeState(snippetId: string, liked: boolean): Promise<LikeState> {
-    const s = await this.prisma.snippet.findUnique({ where: { id: snippetId }, select: { likeCount: true } });
+    const s = await this.prisma.snippet.findUnique({
+      where: { id: snippetId },
+      select: { likeCount: true },
+    });
     return { liked, likeCount: s?.likeCount ?? 0 };
   }
 
@@ -128,5 +144,11 @@ function toCommentDto(c: {
   createdAt: Date;
   author: Parameters<typeof toPublicUser>[0];
 }): CommentDto {
-  return { id: c.id, body: c.body, snippetId: c.snippetId, author: toPublicUser(c.author), createdAt: c.createdAt.toISOString() };
+  return {
+    id: c.id,
+    body: c.body,
+    snippetId: c.snippetId,
+    author: toPublicUser(c.author),
+    createdAt: c.createdAt.toISOString(),
+  };
 }

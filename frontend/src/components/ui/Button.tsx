@@ -26,7 +26,11 @@ const sizes: Record<Size, string> = {
 };
 
 /** Class list of a button, reusable on links (`<a>` / `<Link>`) that must look like buttons. */
-export function buttonClasses(variant: Variant = 'secondary', size: Size = 'md', className?: string): string {
+export function buttonClasses(
+  variant: Variant = 'secondary',
+  size: Size = 'md',
+  className?: string,
+): string {
   return cn(
     'inline-flex select-none items-center font-medium transition-all duration-150 active:scale-[.97] disabled:pointer-events-none disabled:opacity-60',
     variants[variant],

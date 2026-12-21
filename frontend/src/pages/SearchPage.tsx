@@ -34,7 +34,9 @@ export default function SearchPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10">
       <h1 className="text-2xl font-semibold tracking-tight">Search</h1>
-      <p className="mt-1 text-sm text-muted">Ranked PostgreSQL full-text search over titles, tags, descriptions and code.</p>
+      <p className="mt-1 text-sm text-muted">
+        Ranked PostgreSQL full-text search over titles, tags, descriptions and code.
+      </p>
       <div className="relative mt-6">
         <Search className="absolute left-4 top-3.5 h-5 w-5 text-subtle" />
         <input
@@ -65,13 +67,18 @@ export default function SearchPage() {
         ))}
         {results.data && q && (
           <span className="ml-auto text-xs text-subtle">
-            {results.data.total} result{results.data.total === 1 ? '' : 's'} for “{results.data.query}”
+            {results.data.total} result{results.data.total === 1 ? '' : 's'} for “
+            {results.data.query}”
           </span>
         )}
       </div>
       <div className="mt-6">
         {!q ? (
-          <EmptyState icon={Search} title="Start typing to search" hint="Prefix matching, stemming and typo tolerance included." />
+          <EmptyState
+            icon={Search}
+            title="Start typing to search"
+            hint="Prefix matching, stemming and typo tolerance included."
+          />
         ) : results.isLoading ? (
           <CardSkeletonGrid />
         ) : results.data?.items.length ? (

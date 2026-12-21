@@ -25,13 +25,19 @@ import type { SnippetService } from './snippet.service';
  * | POST   | /:id/fork                              | required | Transactional fork              |
  * | GET    | /:id/download                          | optional | Download as a real file         |
  */
-export const snippetRoutes: FastifyPluginAsync<{ service: SnippetService }> = async (app, { service }) => {
+export const snippetRoutes: FastifyPluginAsync<{ service: SnippetService }> = async (
+  app,
+  { service },
+) => {
   app.get('/', { preHandler: app.optionalAuth }, async (request) => {
     return service.list(listSnippetsQuerySchema.parse(request.query), request.viewerId);
   });
 
   app.post('/', { preHandler: app.authenticate }, async (request, reply) => {
-    const snippet = await service.create(requireViewer(request), createSnippetSchema.parse(request.body));
+    const snippet = await service.create(
+      requireViewer(request),
+      createSnippetSchema.parse(request.body),
+    );
     return reply.status(201).send(snippet);
   });
 

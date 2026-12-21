@@ -12,5 +12,8 @@ export default function setup(): void {
     console.warn('[tests] TEST_DATABASE_URL not set: integration tests will be skipped.');
     return;
   }
-  execSync('npx prisma migrate deploy', { stdio: 'inherit', env: { ...process.env, DATABASE_URL: url } });
+  execSync('npx prisma migrate deploy', {
+    stdio: 'inherit',
+    env: { ...process.env, DATABASE_URL: url },
+  });
 }

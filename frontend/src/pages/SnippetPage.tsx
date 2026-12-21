@@ -5,7 +5,13 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { CodeBlock } from '@/components/snippets/CodeBlock';
 import { Comments } from '@/components/snippets/Comments';
 import { LivePreview } from '@/components/snippets/LivePreview';
-import { BookmarkButton, CopyButton, DownloadButton, ForkButton, LikeButton } from '@/components/snippets/SnippetActions';
+import {
+  BookmarkButton,
+  CopyButton,
+  DownloadButton,
+  ForkButton,
+  LikeButton,
+} from '@/components/snippets/SnippetActions';
 import { VersionHistory } from '@/components/snippets/VersionHistory';
 import { Avatar } from '@/components/ui/Avatar';
 import { KindBadge, LanguageBadge } from '@/components/ui/Badge';
@@ -41,7 +47,15 @@ export default function SnippetPage() {
   const s = query.data;
   // When an old version is selected, show its content instead of the current one.
   const content = useMemo(
-    () => (s ? { html: version?.html ?? s.html, css: version?.css ?? s.css, js: version?.js ?? s.js, code: version?.code ?? s.code } : null),
+    () =>
+      s
+        ? {
+            html: version?.html ?? s.html,
+            css: version?.css ?? s.css,
+            js: version?.js ?? s.js,
+            code: version?.code ?? s.code,
+          }
+        : null,
     [s, version],
   );
 
@@ -57,7 +71,11 @@ export default function SnippetPage() {
   if (!s || !content) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20">
-        <EmptyState icon={Lock} title="Snippet not found" hint="It may have been deleted or it is private." />
+        <EmptyState
+          icon={Lock}
+          title="Snippet not found"
+          hint="It may have been deleted or it is private."
+        />
       </div>
     );
   }
@@ -83,7 +101,9 @@ export default function SnippetPage() {
             )}
           </div>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight">{s.title}</h1>
-          {s.description && <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">{s.description}</p>}
+          {s.description && (
+            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">{s.description}</p>
+          )}
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
             <Link to={`/u/${s.author.username}`} className="flex items-center gap-2 hover:text-fg">
               <Avatar user={s.author} size="sm" />
@@ -95,8 +115,12 @@ export default function SnippetPage() {
               <Eye className="h-3.5 w-3.5" /> {compactNumber(s.viewCount)} views
             </span>
             {s.forkedFrom && (
-              <Link to={`/s/${s.forkedFrom.id}`} className="flex items-center gap-1 text-subtle hover:text-accent">
-                <GitFork className="h-3.5 w-3.5" /> forked from @{s.forkedFrom.author.username}/{s.forkedFrom.title}
+              <Link
+                to={`/s/${s.forkedFrom.id}`}
+                className="flex items-center gap-1 text-subtle hover:text-accent"
+              >
+                <GitFork className="h-3.5 w-3.5" /> forked from @{s.forkedFrom.author.username}/
+                {s.forkedFrom.title}
               </Link>
             )}
           </div>
@@ -116,7 +140,10 @@ export default function SnippetPage() {
                 size="icon"
                 variant="danger"
                 aria-label="Delete snippet"
-                onClick={() => confirm('Delete this snippet and its history? This cannot be undone.') && remove.mutate()}
+                onClick={() =>
+                  confirm('Delete this snippet and its history? This cannot be undone.') &&
+                  remove.mutate()
+                }
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
@@ -130,7 +157,10 @@ export default function SnippetPage() {
           <span>
             Viewing <b>v{version.version}</b> · {version.message}
           </span>
-          <button onClick={() => setVersion(null)} className="font-medium text-accent hover:underline">
+          <button
+            onClick={() => setVersion(null)}
+            className="font-medium text-accent hover:underline"
+          >
             Back to current
           </button>
         </div>
@@ -165,7 +195,9 @@ export default function SnippetPage() {
                   {s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
                 </span>
               )}
-              <span className="px-3 font-mono text-[11px] text-subtle">v{version?.version ?? s.currentVersion}</span>
+              <span className="px-3 font-mono text-[11px] text-subtle">
+                v{version?.version ?? s.currentVersion}
+              </span>
             </div>
             <CodeBlock
               code={(isComponent ? paneCode : content.code) || '// empty'}
@@ -178,7 +210,12 @@ export default function SnippetPage() {
         </div>
 
         <aside className="space-y-6">
-          <VersionHistory snippet={s} isOwner={isOwner} selected={version?.version ?? null} onSelect={setVersion} />
+          <VersionHistory
+            snippet={s}
+            isOwner={isOwner}
+            selected={version?.version ?? null}
+            onSelect={setVersion}
+          />
           {s.tags.length > 0 && (
             <section className="rounded-2xl border border-line bg-surface p-4">
               <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
@@ -186,7 +223,11 @@ export default function SnippetPage() {
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {s.tags.map((t) => (
-                  <Link key={t} to={`/search?q=${encodeURIComponent(t)}`} className="rounded-md border border-line bg-elevated/60 px-2 py-0.5 text-xs text-muted hover:text-fg">
+                  <Link
+                    key={t}
+                    to={`/search?q=${encodeURIComponent(t)}`}
+                    className="rounded-md border border-line bg-elevated/60 px-2 py-0.5 text-xs text-muted hover:text-fg"
+                  >
                     #{t}
                   </Link>
                 ))}

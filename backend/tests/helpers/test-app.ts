@@ -65,5 +65,9 @@ export async function registerUser(
     .post('/api/auth/register')
     .send({ username, email: `${username}@test.dev`, password: 'password123' })
     .expect(201);
-  return { token: res.body.token, id: res.body.user.id, auth: { Authorization: `Bearer ${res.body.token}` } };
+  return {
+    token: res.body.token,
+    id: res.body.user.id,
+    auth: { Authorization: `Bearer ${res.body.token}` },
+  };
 }

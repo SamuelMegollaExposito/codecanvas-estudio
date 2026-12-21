@@ -23,7 +23,9 @@ describe('format helpers', () => {
   });
 
   it('serialises query strings skipping empty values', () => {
-    expect(toQueryString({ q: 'neon button', kind: undefined, limit: 6, empty: '' })).toBe('?q=neon+button&limit=6');
+    expect(toQueryString({ q: 'neon button', kind: undefined, limit: 6, empty: '' })).toBe(
+      '?q=neon+button&limit=6',
+    );
     expect(toQueryString({})).toBe('');
   });
 

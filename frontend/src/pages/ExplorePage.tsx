@@ -43,10 +43,15 @@ export default function ExplorePage() {
     setParams(next, { replace: true });
   };
 
-  const languages = useQuery({ queryKey: ['languages'], queryFn: api.meta.languages, staleTime: 300_000 });
+  const languages = useQuery({
+    queryKey: ['languages'],
+    queryFn: api.meta.languages,
+    staleTime: 300_000,
+  });
   const query = useInfiniteQuery({
     queryKey: ['feed', feed, kind, language, user?.id],
-    queryFn: ({ pageParam }) => api.snippets.list({ feed, kind, language, cursor: pageParam, limit: 12 }),
+    queryFn: ({ pageParam }) =>
+      api.snippets.list({ feed, kind, language, cursor: pageParam, limit: 12 }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: feed !== 'following' || Boolean(user),
@@ -67,13 +72,15 @@ export default function ExplorePage() {
         <div className="pointer-events-none absolute -top-10 right-10 h-56 w-56 rounded-full bg-cyan/15 blur-[90px]" />
         <div className="relative">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/70 px-3 py-1 text-xs text-muted backdrop-blur">
-            <Sparkles className="h-3.5 w-3.5 text-accent" /> Live previews · Version history · One-click forks
+            <Sparkles className="h-3.5 w-3.5 text-accent" /> Live previews · Version history ·
+            One-click forks
           </span>
           <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
             Share code. <span className="text-gradient">Preview it live.</span>
           </h1>
           <p className="mt-3 max-w-xl text-[15px] text-muted">
-            Discover UI components and snippets from developers, run them in an isolated sandbox, fork them and make them yours.
+            Discover UI components and snippets from developers, run them in an isolated sandbox,
+            fork them and make them yours.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link to="/new?kind=COMPONENT" className={buttonClasses('primary')}>
@@ -112,7 +119,9 @@ export default function ExplorePage() {
               onClick={() => set('kind', id)}
               className={cn(
                 'flex h-7 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-colors',
-                kind === id ? 'border-accent/50 bg-accent/10 text-accent' : 'border-line text-muted hover:text-fg',
+                kind === id
+                  ? 'border-accent/50 bg-accent/10 text-accent'
+                  : 'border-line text-muted hover:text-fg',
               )}
             >
               <Icon className="h-3.5 w-3.5" /> {label}
@@ -128,10 +137,15 @@ export default function ExplorePage() {
                 onClick={() => set('language', language === l.id ? undefined : l.id)}
                 className={cn(
                   'flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12px] transition-colors',
-                  language === l.id ? 'border-fg/40 bg-elevated text-fg' : 'border-transparent text-muted hover:text-fg',
+                  language === l.id
+                    ? 'border-fg/40 bg-elevated text-fg'
+                    : 'border-transparent text-muted hover:text-fg',
                 )}
               >
-                <span className="h-2 w-2 rounded-full" style={{ background: languageUi(l.id).color }} />
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ background: languageUi(l.id).color }}
+                />
                 {l.label}
                 <span className="text-subtle">{l.count}</span>
               </button>
@@ -145,14 +159,22 @@ export default function ExplorePage() {
             icon={Users}
             title="Follow developers to build your feed"
             hint="Sign in and follow people to see their latest snippets here."
-            action={<Link to="/login" className={buttonClasses('primary')}>Sign in</Link>}
+            action={
+              <Link to="/login" className={buttonClasses('primary')}>
+                Sign in
+              </Link>
+            }
           />
         ) : query.isLoading ? (
           <CardSkeletonGrid />
         ) : query.error ? (
           <EmptyState icon={Compass} title="Could not load the feed" hint={query.error.message} />
         ) : snippets.length === 0 ? (
-          <EmptyState icon={Compass} title="Nothing here yet" hint="Try another filter or be the first to publish one." />
+          <EmptyState
+            icon={Compass}
+            title="Nothing here yet"
+            hint="Try another filter or be the first to publish one."
+          />
         ) : (
           <SnippetGrid snippets={snippets} />
         )}

@@ -12,7 +12,10 @@ import type { AuthService } from './auth.service';
  *  - `POST /api/auth/login`    → 200 `{ token, user }`
  *  - `GET  /api/auth/me`       → 200 current user (requires Bearer token)
  */
-export const authRoutes: FastifyPluginAsync<{ service: AuthService }> = async (app, { service }) => {
+export const authRoutes: FastifyPluginAsync<{ service: AuthService }> = async (
+  app,
+  { service },
+) => {
   // Stricter rate limit on credential endpoints to slow down brute-force attempts.
   const authRateLimit = { rateLimit: { max: 20, timeWindow: '1 minute' } };
 

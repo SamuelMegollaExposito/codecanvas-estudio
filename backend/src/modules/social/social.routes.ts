@@ -11,7 +11,10 @@ import { commentBodySchema, type SocialService } from './social.service';
  *  - `POST   /snippets/:id/comments`  create
  *  - `DELETE /comments/:id`           delete (author or snippet owner)
  */
-export const socialRoutes: FastifyPluginAsync<{ service: SocialService }> = async (app, { service }) => {
+export const socialRoutes: FastifyPluginAsync<{ service: SocialService }> = async (
+  app,
+  { service },
+) => {
   app.post('/snippets/:id/like', { preHandler: app.authenticate }, async (request) => {
     const { id } = idParamsSchema.parse(request.params);
     return service.like(id, requireViewer(request));

@@ -44,8 +44,12 @@ export class SearchRepository {
     limit: number,
     offset: number,
   ): Promise<{ ids: RankedId[]; total: number }> {
-    const kindFilter = filters.kind ? Prisma.sql`AND s.kind = ${filters.kind}::"SnippetKind"` : Prisma.empty;
-    const languageFilter = filters.language ? Prisma.sql`AND s.language = ${filters.language}` : Prisma.empty;
+    const kindFilter = filters.kind
+      ? Prisma.sql`AND s.kind = ${filters.kind}::"SnippetKind"`
+      : Prisma.empty;
+    const languageFilter = filters.language
+      ? Prisma.sql`AND s.language = ${filters.language}`
+      : Prisma.empty;
 
     const base = Prisma.sql`
       FROM snippets s,

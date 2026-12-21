@@ -92,7 +92,8 @@ export const seedSnippets: SeedSnippet[] = [
     author: 'nova',
     kind: 'COMPONENT',
     title: 'Neon Glow Button',
-    description: 'Cyberpunk button with a breathing neon glow, layered box-shadows and a light sweep on hover.',
+    description:
+      'Cyberpunk button with a breathing neon glow, layered box-shadows and a light sweep on hover.',
     language: 'html',
     framework: 'vanilla',
     tags: ['button', 'neon', 'animation', 'css'],
@@ -123,7 +124,8 @@ export const seedSnippets: SeedSnippet[] = [
     author: 'nova',
     kind: 'COMPONENT',
     title: 'Glassmorphism Profile Card',
-    description: 'Frosted-glass card floating over animated gradient blobs, built with backdrop-filter.',
+    description:
+      'Frosted-glass card floating over animated gradient blobs, built with backdrop-filter.',
     language: 'html',
     framework: 'vanilla',
     tags: ['glassmorphism', 'card', 'backdrop-filter', 'css'],
@@ -155,7 +157,8 @@ button:hover{transform:translateY(-2px)}`,
     author: 'nova',
     kind: 'COMPONENT',
     title: 'Rotating Gradient Border Card',
-    description: 'Animated conic-gradient border using the CSS @property rule to interpolate an angle.',
+    description:
+      'Animated conic-gradient border using the CSS @property rule to interpolate an angle.',
     language: 'html',
     framework: 'vanilla',
     tags: ['gradient', 'border', 'card', 'css-houdini'],
@@ -177,7 +180,8 @@ h3{margin:10px 0 8px;font-size:22px}p{opacity:.7;line-height:1.5;font-size:14px}
     author: 'leo',
     kind: 'COMPONENT',
     title: '3D Tilt Card with Glare',
-    description: 'Card that tilts in 3D following the cursor, with a moving specular glare. ~20 lines of JS.',
+    description:
+      'Card that tilts in 3D following the cursor, with a moving specular glare. ~20 lines of JS.',
     language: 'html',
     framework: 'vanilla',
     tags: ['3d', 'card', 'interaction', 'javascript'],
@@ -224,7 +228,8 @@ card.addEventListener('mouseleave', () => { card.style.transform = 'rotateX(0) r
     author: 'leo',
     kind: 'COMPONENT',
     title: 'Day / Night Toggle Switch',
-    description: 'Accessible theme switch (role="switch") morphing a sun into a crescent moon with stars.',
+    description:
+      'Accessible theme switch (role="switch") morphing a sun into a crescent moon with stars.',
     language: 'html',
     framework: 'vanilla',
     tags: ['toggle', 'switch', 'dark-mode', 'a11y'],
@@ -284,7 +289,8 @@ m.addEventListener('click', (e) => {
     author: 'kai',
     kind: 'SNIPPET',
     title: 'C++20 Concepts: Type-safe Statistics',
-    description: 'Constrain generic functions with concepts and ranges instead of SFINAE. Clear errors, zero overhead.',
+    description:
+      'Constrain generic functions with concepts and ranges instead of SFINAE. Clear errors, zero overhead.',
     language: 'cpp',
     framework: 'cpp20',
     tags: ['cpp20', 'concepts', 'ranges', 'templates'],
@@ -336,7 +342,8 @@ double mean(const std::vector<T>& values) {
     author: 'kai',
     kind: 'SNIPPET',
     title: 'Compile-time String Switch (constexpr FNV-1a)',
-    description: 'Hash strings at compile time to switch on them. Uses consteval and a user-defined literal.',
+    description:
+      'Hash strings at compile time to switch on them. Uses consteval and a user-defined literal.',
     language: 'cpp',
     framework: 'cpp20',
     tags: ['cpp20', 'constexpr', 'hashing', 'metaprogramming'],
@@ -375,7 +382,8 @@ int main() { dispatch("test"); }`,
     author: 'mira',
     kind: 'SNIPPET',
     title: 'Top-N per Group with Window Functions',
-    description: 'Best 3 products per category using ROW_NUMBER() OVER (PARTITION BY ...). No self-joins needed.',
+    description:
+      'Best 3 products per category using ROW_NUMBER() OVER (PARTITION BY ...). No self-joins needed.',
     language: 'sql',
     framework: 'postgresql',
     tags: ['sql', 'postgresql', 'window-functions', 'analytics'],
@@ -406,7 +414,8 @@ ORDER BY category, rank;`,
     author: 'mira',
     kind: 'SNIPPET',
     title: 'Threaded Comments with a Recursive CTE',
-    description: 'Walk an adjacency list of replies and return each comment with its depth and materialised path.',
+    description:
+      'Walk an adjacency list of replies and return each comment with its depth and materialised path.',
     language: 'sql',
     framework: 'postgresql',
     tags: ['sql', 'recursive-cte', 'trees', 'postgresql'],
@@ -437,7 +446,8 @@ ORDER BY path;`,
     author: 'leo',
     kind: 'SNIPPET',
     title: 'useDebounce Hook (TypeScript)',
-    description: 'Generic React hook that delays a fast-changing value. Perfect for search-as-you-type.',
+    description:
+      'Generic React hook that delays a fast-changing value. Perfect for search-as-you-type.',
     language: 'typescript',
     framework: 'react',
     tags: ['react', 'hooks', 'typescript', 'performance'],
@@ -474,7 +484,8 @@ function SearchBox() {
     author: 'leo',
     kind: 'SNIPPET',
     title: 'useLocalStorage with Cross-tab Sync',
-    description: 'Persist React state in localStorage, typed, SSR-safe and synchronised between browser tabs.',
+    description:
+      'Persist React state in localStorage, typed, SSR-safe and synchronised between browser tabs.',
     language: 'typescript',
     framework: 'react',
     tags: ['react', 'hooks', 'localstorage', 'typescript'],
@@ -565,7 +576,8 @@ def fetch_exchange_rate(currency: str) -> float:
     author: 'kai',
     kind: 'SNIPPET',
     title: 'Bulletproof Bash Script Template',
-    description: 'Strict mode, cleanup traps, colored logging and argument parsing. Start every script here.',
+    description:
+      'Strict mode, cleanup traps, colored logging and argument parsing. Start every script here.',
     language: 'bash',
     framework: 'posix',
     tags: ['bash', 'shell', 'devops', 'template'],
@@ -643,9 +655,16 @@ export const seedCollections: SeedCollection[] = [
 
 /** [follower, following] pairs. */
 export const seedFollows: Array<[string, string]> = [
-  ['demo', 'nova'], ['demo', 'kai'], ['demo', 'leo'],
-  ['leo', 'nova'], ['nova', 'leo'], ['kai', 'mira'],
-  ['mira', 'kai'], ['mira', 'nova'], ['leo', 'kai'], ['nova', 'mira'],
+  ['demo', 'nova'],
+  ['demo', 'kai'],
+  ['demo', 'leo'],
+  ['leo', 'nova'],
+  ['nova', 'leo'],
+  ['kai', 'mira'],
+  ['mira', 'kai'],
+  ['mira', 'nova'],
+  ['leo', 'kai'],
+  ['nova', 'mira'],
 ];
 
 /** snippet key -> usernames that liked it. */
@@ -668,14 +687,42 @@ export const seedLikes: Record<string, string[]> = {
 };
 
 export const seedComments: Array<{ snippet: string; author: string; body: string }> = [
-  { snippet: 'neon-button', author: 'leo', body: 'That light sweep on hover is so smooth. Stealing it for our landing page.' },
+  {
+    snippet: 'neon-button',
+    author: 'leo',
+    body: 'That light sweep on hover is so smooth. Stealing it for our landing page.',
+  },
   { snippet: 'neon-button', author: 'kai', body: 'Pure CSS and still this pretty. Respect.' },
-  { snippet: 'glass-card', author: 'demo', body: 'backdrop-filter + saturate is the secret sauce. Thanks for sharing!' },
-  { snippet: 'tilt-card', author: 'nova', body: 'Tip: add `will-change: transform` for even smoother tilting on low-end devices.' },
-  { snippet: 'cpp-concepts', author: 'mira', body: 'The compiler error with concepts is SO much better than the SFINAE wall of text.' },
-  { snippet: 'sql-top-n', author: 'kai', body: 'Window functions are criminally underused. Great example.' },
-  { snippet: 'use-debounce', author: 'demo', body: 'Clean and generic. Exactly what I needed for my search bar.' },
-  { snippet: 'bash-strict', author: 'leo', body: 'set -Eeuo pipefail should be the default in every script.' },
+  {
+    snippet: 'glass-card',
+    author: 'demo',
+    body: 'backdrop-filter + saturate is the secret sauce. Thanks for sharing!',
+  },
+  {
+    snippet: 'tilt-card',
+    author: 'nova',
+    body: 'Tip: add `will-change: transform` for even smoother tilting on low-end devices.',
+  },
+  {
+    snippet: 'cpp-concepts',
+    author: 'mira',
+    body: 'The compiler error with concepts is SO much better than the SFINAE wall of text.',
+  },
+  {
+    snippet: 'sql-top-n',
+    author: 'kai',
+    body: 'Window functions are criminally underused. Great example.',
+  },
+  {
+    snippet: 'use-debounce',
+    author: 'demo',
+    body: 'Clean and generic. Exactly what I needed for my search bar.',
+  },
+  {
+    snippet: 'bash-strict',
+    author: 'leo',
+    body: 'set -Eeuo pipefail should be the default in every script.',
+  },
 ];
 
 /** A fork created during seeding so the "forked from" UI has something to show. */

@@ -60,7 +60,10 @@ export class SnippetRepository {
   /** Loads several snippets and returns them in the order of `ids` (used by search ranking). */
   async findManyOrdered(ids: string[]): Promise<SnippetRow[]> {
     if (ids.length === 0) return [];
-    const rows = await this.prisma.snippet.findMany({ where: { id: { in: ids } }, include: snippetInclude });
+    const rows = await this.prisma.snippet.findMany({
+      where: { id: { in: ids } },
+      include: snippetInclude,
+    });
     const byId = new Map(rows.map((r) => [r.id, r]));
     return ids.map((id) => byId.get(id)).filter((r): r is SnippetRow => r !== undefined);
   }
@@ -94,18 +97,29 @@ export class SnippetRepository {
 
   /** Lists the version history, newest first. */
   listVersions(snippetId: string): Promise<SnippetVersion[]> {
-    return this.prisma.snippetVersion.findMany({ where: { snippetId }, orderBy: { version: 'desc' } });
+    return this.prisma.snippetVersion.findMany({
+      where: { snippetId },
+      orderBy: { version: 'desc' },
+    });
   }
 
   findVersion(snippetId: string, version: number): Promise<SnippetVersion | null> {
-    return this.prisma.snippetVersion.findUnique({ where: { snippetId_version: { snippetId, version } } });
+    return this.prisma.snippetVersion.findUnique({
+      where: { snippetId_version: { snippetId, version } },
+    });
   }
 
   /** Ids of the given snippets liked by `userId` and bookmarked (present in any of their collections). */
-  async viewerState(userId: string, snippetIds: string[]): Promise<{ liked: Set<string>; bookmarked: Set<string> }> {
+  async viewerState(
+    userId: string,
+    snippetIds: string[],
+  ): Promise<{ liked: Set<string>; bookmarked: Set<string> }> {
     if (snippetIds.length === 0) return { liked: new Set(), bookmarked: new Set() };
     const [likes, items] = await Promise.all([
-      this.prisma.like.findMany({ where: { userId, snippetId: { in: snippetIds } }, select: { snippetId: true } }),
+      this.prisma.like.findMany({
+        where: { userId, snippetId: { in: snippetIds } },
+        select: { snippetId: true },
+      }),
       this.prisma.collectionItem.findMany({
         where: { snippetId: { in: snippetIds }, collection: { ownerId: userId } },
         select: { snippetId: true },

@@ -7,7 +7,9 @@ import { cursorArgs, toCursorPage } from '../../src/shared/http/pagination';
 
 describe('fileNameFor', () => {
   it('slugifies the title and picks the extension', () => {
-    expect(fileNameFor('C++20 Concepts: Type-safe Stats!', 'cpp')).toBe('c-20-concepts-type-safe-stats.cpp');
+    expect(fileNameFor('C++20 Concepts: Type-safe Stats!', 'cpp')).toBe(
+      'c-20-concepts-type-safe-stats.cpp',
+    );
     expect(fileNameFor('useDebounce Hook', 'typescript')).toBe('usedebounce-hook.ts');
   });
 
@@ -18,7 +20,12 @@ describe('fileNameFor', () => {
 
 describe('buildStandaloneHtml', () => {
   it('escapes the title and closing script tags inside user JS', () => {
-    const doc = buildStandaloneHtml('<Neon>', '<b>hi</b>', 'b{color:red}', 'const s = "</script><img src=x>";');
+    const doc = buildStandaloneHtml(
+      '<Neon>',
+      '<b>hi</b>',
+      'b{color:red}',
+      'const s = "</script><img src=x>";',
+    );
     expect(doc).toContain('<title>&#60;Neon&#62;</title>');
     expect(doc).toContain('"<\\/script><img src=x>"');
     expect(doc.match(/<\/script>/g)).toHaveLength(1);

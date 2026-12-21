@@ -63,7 +63,10 @@ const BRIDGE = `(function(){
  * @param options.bridge - Inject the console bridge (editor) or not (gallery thumbnails).
  * @returns A standalone HTML document string.
  */
-export function buildSandboxDocument(source: SandboxSource, options: { bridge?: boolean } = {}): string {
+export function buildSandboxDocument(
+  source: SandboxSource,
+  options: { bridge?: boolean } = {},
+): string {
   const bridge = options.bridge ? `<script>${BRIDGE}</script>` : '';
   return `<!DOCTYPE html>
 <html lang="en">

@@ -91,7 +91,8 @@ export function LikeButton({ snippet }: { snippet: Snippet }) {
   const key = ['snippet', snippet.id];
 
   const mutation = useMutation({
-    mutationFn: () => (snippet.likedByMe ? api.snippets.unlike(snippet.id) : api.snippets.like(snippet.id)),
+    mutationFn: () =>
+      snippet.likedByMe ? api.snippets.unlike(snippet.id) : api.snippets.like(snippet.id),
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData<Snippet>(key);
@@ -101,7 +102,10 @@ export function LikeButton({ snippet }: { snippet: Snippet }) {
       return { previous };
     },
     onError: (_e, _v, ctx) => queryClient.setQueryData(key, ctx?.previous),
-    onSuccess: (state) => queryClient.setQueryData<Snippet>(key, (s) => (s ? { ...s, ...{ likedByMe: state.liked, likeCount: state.likeCount } } : s)),
+    onSuccess: (state) =>
+      queryClient.setQueryData<Snippet>(key, (s) =>
+        s ? { ...s, ...{ likedByMe: state.liked, likeCount: state.likeCount } } : s,
+      ),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['feed'] }),
   });
 
@@ -112,7 +116,12 @@ export function LikeButton({ snippet }: { snippet: Snippet }) {
       className={cn(snippet.likedByMe && 'border-pink/40 bg-pink/10 text-pink hover:bg-pink/15')}
       aria-pressed={snippet.likedByMe}
     >
-      <Heart className={cn('h-3.5 w-3.5 transition-transform', snippet.likedByMe && 'scale-110 fill-current')} />
+      <Heart
+        className={cn(
+          'h-3.5 w-3.5 transition-transform',
+          snippet.likedByMe && 'scale-110 fill-current',
+        )}
+      />
       {compactNumber(snippet.likeCount)}
     </Button>
   );
@@ -134,7 +143,11 @@ export function ForkButton({ snippet }: { snippet: Snippet }) {
     onError: (e) => toast(e instanceof ApiError ? e.message : 'Fork failed', 'error'),
   });
   return (
-    <Button size="sm" loading={mutation.isPending} onClick={() => requireAuth() && mutation.mutate()}>
+    <Button
+      size="sm"
+      loading={mutation.isPending}
+      onClick={() => requireAuth() && mutation.mutate()}
+    >
       {!mutation.isPending && <GitFork className="h-3.5 w-3.5" />} Fork
       <span className="text-subtle">{compactNumber(snippet.forkCount)}</span>
     </Button>
@@ -163,7 +176,10 @@ function BookmarkDialog({ snippet, onClose }: { snippet: Snippet; onClose: () =>
   const queryClient = useQueryClient();
   const toast = useToast();
   const [name, setName] = useState('');
-  const collections = useQuery({ queryKey: ['my-collections', snippet.id], queryFn: () => api.collections.mine(snippet.id) });
+  const collections = useQuery({
+    queryKey: ['my-collections', snippet.id],
+    queryFn: () => api.collections.mine(snippet.id),
+  });
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['my-collections'] });
@@ -188,14 +204,17 @@ function BookmarkDialog({ snippet, onClose }: { snippet: Snippet; onClose: () =>
       toast('Collection created');
       refresh();
     },
-    onError: (e) => toast(e instanceof ApiError ? e.message : 'Could not create collection', 'error'),
+    onError: (e) =>
+      toast(e instanceof ApiError ? e.message : 'Could not create collection', 'error'),
   });
 
   return (
     <Dialog open onClose={onClose} title="Save to collection">
       <div className="max-h-72 space-y-1 overflow-y-auto p-3">
         {collections.isLoading && <div className="skeleton h-10" />}
-        {collections.data?.length === 0 && <p className="px-2 py-4 text-center text-sm text-muted">No collections yet.</p>}
+        {collections.data?.length === 0 && (
+          <p className="px-2 py-4 text-center text-sm text-muted">No collections yet.</p>
+        )}
         {collections.data?.map((c) => (
           <button
             key={c.id}
@@ -224,7 +243,12 @@ function BookmarkDialog({ snippet, onClose }: { snippet: Snippet; onClose: () =>
       >
         <div className="relative flex-1">
           <FolderPlus className="absolute left-2.5 top-2.5 h-4 w-4 text-subtle" />
-          <input className="input pl-8" placeholder="New collection name" value={name} onChange={(e) => setName(e.target.value)} />
+          <input
+            className="input pl-8"
+            placeholder="New collection name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
         </div>
         <Button type="submit" variant="primary" loading={create.isPending} disabled={!name.trim()}>
           <Plus className="h-4 w-4" />

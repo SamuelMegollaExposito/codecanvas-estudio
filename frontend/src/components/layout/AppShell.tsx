@@ -1,4 +1,17 @@
-import { Compass, Flame, LayoutTemplate, LogOut, Moon, Plus, Search, Sun, User, Users, Code2, Bookmark } from 'lucide-react';
+import {
+  Compass,
+  Flame,
+  LayoutTemplate,
+  LogOut,
+  Moon,
+  Plus,
+  Search,
+  Sun,
+  User,
+  Users,
+  Code2,
+  Bookmark,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { CommandPalette } from '@/components/CommandPalette';
@@ -59,7 +72,9 @@ export function AppShell() {
         </button>
 
         <nav className="mt-6 space-y-0.5">
-          <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-subtle">Discover</p>
+          <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-subtle">
+            Discover
+          </p>
           {nav.map(({ to, label, icon: Icon, active }) => (
             <Link
               key={label}
@@ -84,17 +99,28 @@ export function AppShell() {
         </nav>
 
         <div className="mt-6 space-y-0.5">
-          <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-subtle">Create</p>
-          <Link to="/new?kind=COMPONENT" className="flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted hover:bg-elevated hover:text-fg">
+          <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-subtle">
+            Create
+          </p>
+          <Link
+            to="/new?kind=COMPONENT"
+            className="flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted hover:bg-elevated hover:text-fg"
+          >
             <LayoutTemplate className="h-4 w-4 text-pink" /> UI Component
           </Link>
-          <Link to="/new?kind=SNIPPET" className="flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted hover:bg-elevated hover:text-fg">
+          <Link
+            to="/new?kind=SNIPPET"
+            className="flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted hover:bg-elevated hover:text-fg"
+          >
             <Code2 className="h-4 w-4 text-cyan" /> Code Snippet
           </Link>
         </div>
 
         <div className="mt-auto space-y-2">
-          <button onClick={toggle} className="flex h-9 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted hover:bg-elevated hover:text-fg">
+          <button
+            onClick={toggle}
+            className="flex h-9 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted hover:bg-elevated hover:text-fg"
+          >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             {theme === 'dark' ? 'Light mode' : 'Dark mode'}
           </button>
@@ -129,7 +155,11 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col lg:pl-60">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-canvas/75 px-4 backdrop-blur-xl lg:hidden">
           <Logo />
-          <button onClick={() => setPaletteOpen(true)} className="ml-auto rounded-lg p-2 text-muted hover:bg-elevated" aria-label="Search">
+          <button
+            onClick={() => setPaletteOpen(true)}
+            className="ml-auto rounded-lg p-2 text-muted hover:bg-elevated"
+            aria-label="Search"
+          >
             <Search className="h-4 w-4" />
           </button>
           <Link to="/new?kind=COMPONENT" className={buttonClasses('primary', 'sm')}>

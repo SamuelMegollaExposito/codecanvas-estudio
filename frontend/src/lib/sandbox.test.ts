@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildSandboxDocument, escapeClosingTag, isSandboxMessage, PREVIEW_CSP, SANDBOX_PERMISSIONS } from './sandbox';
+import {
+  buildSandboxDocument,
+  escapeClosingTag,
+  isSandboxMessage,
+  PREVIEW_CSP,
+  SANDBOX_PERMISSIONS,
+} from './sandbox';
 
 describe('sandbox security', () => {
   it('only grants script execution (no same-origin, forms, popups or top navigation)', () => {
@@ -18,7 +24,11 @@ describe('sandbox security', () => {
   });
 
   it('builds a document where user JS cannot close the script element early', () => {
-    const doc = buildSandboxDocument({ html: '<p>hi</p>', css: 'p{color:red}', js: 'const s = "</script><img src=x onerror=alert(1)>";' });
+    const doc = buildSandboxDocument({
+      html: '<p>hi</p>',
+      css: 'p{color:red}',
+      js: 'const s = "</script><img src=x onerror=alert(1)>";',
+    });
     // Exactly one real closing script tag: the one we wrote around the user code.
     expect(doc.match(/<\/script>/g)).toHaveLength(1);
     expect(doc).toContain('Content-Security-Policy');
@@ -27,7 +37,9 @@ describe('sandbox security', () => {
 
   it('injects the console bridge only when requested', () => {
     expect(buildSandboxDocument({ html: '', css: '', js: '' })).not.toContain('codecanvas-sandbox');
-    expect(buildSandboxDocument({ html: '', css: '', js: '' }, { bridge: true })).toContain('codecanvas-sandbox');
+    expect(buildSandboxDocument({ html: '', css: '', js: '' }, { bridge: true })).toContain(
+      'codecanvas-sandbox',
+    );
   });
 
   it('validates messages coming from the frame', () => {

@@ -75,7 +75,12 @@ export async function request<T>(
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     const err = data?.error ?? {};
-    throw new ApiError(res.status, err.code ?? 'HTTP_ERROR', err.message ?? res.statusText, err.details);
+    throw new ApiError(
+      res.status,
+      err.code ?? 'HTTP_ERROR',
+      err.message ?? res.statusText,
+      err.details,
+    );
   }
   return data as T;
 }
@@ -96,14 +101,22 @@ export async function downloadFile(url: string): Promise<{ blob: Blob; fileName:
 export const api = {
   auth: {
     login: (identifier: string, password: string) =>
-      request<{ token: string; user: PublicUser }>('/auth/login', { method: 'POST', body: { identifier, password } }),
+      request<{ token: string; user: PublicUser }>('/auth/login', {
+        method: 'POST',
+        body: { identifier, password },
+      }),
     register: (body: { username: string; email: string; password: string; displayName?: string }) =>
       request<{ token: string; user: PublicUser }>('/auth/register', { method: 'POST', body }),
     me: () => request<CurrentUser>('/auth/me'),
   },
   snippets: {
-    list: (q: { feed?: Feed; kind?: SnippetKind; language?: string; cursor?: string; limit?: number }) =>
-      request<CursorPage<Snippet>>('/snippets', { query: q }),
+    list: (q: {
+      feed?: Feed;
+      kind?: SnippetKind;
+      language?: string;
+      cursor?: string;
+      limit?: number;
+    }) => request<CursorPage<Snippet>>('/snippets', { query: q }),
     get: (id: string) => request<Snippet>(`/snippets/${id}`),
     create: (body: SnippetDraft) => request<Snippet>('/snippets', { method: 'POST', body }),
     update: (id: string, body: Partial<SnippetDraft> & { message?: string }) =>
@@ -113,31 +126,45 @@ export const api = {
     restore: (id: string, version: number) =>
       request<Snippet>(`/snippets/${id}/versions/${version}/restore`, { method: 'POST' }),
     fork: (id: string) => request<Snippet>(`/snippets/${id}/fork`, { method: 'POST' }),
-    like: (id: string) => request<{ liked: boolean; likeCount: number }>(`/snippets/${id}/like`, { method: 'POST' }),
+    like: (id: string) =>
+      request<{ liked: boolean; likeCount: number }>(`/snippets/${id}/like`, { method: 'POST' }),
     unlike: (id: string) =>
       request<{ liked: boolean; likeCount: number }>(`/snippets/${id}/like`, { method: 'DELETE' }),
     comments: (id: string) => request<Comment[]>(`/snippets/${id}/comments`),
     addComment: (id: string, body: string) =>
       request<Comment>(`/snippets/${id}/comments`, { method: 'POST', body: { body } }),
-    deleteComment: (commentId: string) => request<void>(`/comments/${commentId}`, { method: 'DELETE' }),
+    deleteComment: (commentId: string) =>
+      request<void>(`/comments/${commentId}`, { method: 'DELETE' }),
     downloadUrl: (id: string) => `/api/snippets/${id}/download`,
   },
-  search: (q: { q: string; kind?: SnippetKind; language?: string; limit?: number; offset?: number }) =>
-    request<SearchResult>('/search', { query: q }),
+  search: (q: {
+    q: string;
+    kind?: SnippetKind;
+    language?: string;
+    limit?: number;
+    offset?: number;
+  }) => request<SearchResult>('/search', { query: q }),
   users: {
     profile: (username: string) => request<Profile>(`/users/${username}`),
     snippets: (username: string, cursor?: string) =>
       request<CursorPage<Snippet>>(`/users/${username}/snippets`, { query: { cursor, limit: 12 } }),
-    collections: (username: string) => request<CollectionSummary[]>(`/users/${username}/collections`),
+    collections: (username: string) =>
+      request<CollectionSummary[]>(`/users/${username}/collections`),
     follow: (username: string) =>
-      request<{ following: boolean; followers: number }>(`/users/${username}/follow`, { method: 'POST' }),
+      request<{ following: boolean; followers: number }>(`/users/${username}/follow`, {
+        method: 'POST',
+      }),
     unfollow: (username: string) =>
-      request<{ following: boolean; followers: number }>(`/users/${username}/follow`, { method: 'DELETE' }),
-    updateMe: (body: Partial<Pick<PublicUser, 'displayName' | 'bio' | 'githubUrl' | 'websiteUrl'>>) =>
-      request<PublicUser>('/users/me', { method: 'PATCH', body }),
+      request<{ following: boolean; followers: number }>(`/users/${username}/follow`, {
+        method: 'DELETE',
+      }),
+    updateMe: (
+      body: Partial<Pick<PublicUser, 'displayName' | 'bio' | 'githubUrl' | 'websiteUrl'>>,
+    ) => request<PublicUser>('/users/me', { method: 'PATCH', body }),
   },
   collections: {
-    mine: (snippetId?: string) => request<CollectionSummary[]>('/me/collections', { query: { snippetId } }),
+    mine: (snippetId?: string) =>
+      request<CollectionSummary[]>('/me/collections', { query: { snippetId } }),
     get: (id: string) => request<CollectionDetail>(`/collections/${id}`),
     create: (body: { name: string; description?: string; isPublic?: boolean }) =>
       request<CollectionSummary>('/collections', { method: 'POST', body }),

@@ -21,7 +21,10 @@ interface Props {
 export function VersionHistory({ snippet, isOwner, selected, onSelect }: Props) {
   const queryClient = useQueryClient();
   const toast = useToast();
-  const versions = useQuery({ queryKey: ['versions', snippet.id, snippet.currentVersion], queryFn: () => api.snippets.versions(snippet.id) });
+  const versions = useQuery({
+    queryKey: ['versions', snippet.id, snippet.currentVersion],
+    queryFn: () => api.snippets.versions(snippet.id),
+  });
 
   const restore = useMutation({
     mutationFn: (v: number) => api.snippets.restore(snippet.id, v),
@@ -36,7 +39,9 @@ export function VersionHistory({ snippet, isOwner, selected, onSelect }: Props) 
     <section className="rounded-2xl border border-line bg-surface">
       <header className="flex items-center gap-2 border-b border-line px-4 py-3 text-sm font-semibold">
         <History className="h-4 w-4 text-accent" /> Version history
-        <span className="ml-auto text-xs font-normal text-subtle">{versions.data?.length ?? '…'} versions</span>
+        <span className="ml-auto text-xs font-normal text-subtle">
+          {versions.data?.length ?? '…'} versions
+        </span>
       </header>
       <ol className="max-h-80 overflow-y-auto p-2">
         {versions.data?.map((v) => {
@@ -54,13 +59,17 @@ export function VersionHistory({ snippet, isOwner, selected, onSelect }: Props) 
                 <span
                   className={cn(
                     'mt-0.5 grid h-6 min-w-9 place-items-center rounded-md border font-mono text-[11px]',
-                    isCurrent ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line text-muted',
+                    isCurrent
+                      ? 'border-accent/40 bg-accent/10 text-accent'
+                      : 'border-line text-muted',
                   )}
                 >
                   v{v.version}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] font-medium">{v.message || 'Update'}</span>
+                  <span className="block truncate text-[13px] font-medium">
+                    {v.message || 'Update'}
+                  </span>
                   <span className="text-xs text-subtle">
                     {timeAgo(v.createdAt)}
                     {isCurrent && ' · current'}
@@ -69,7 +78,13 @@ export function VersionHistory({ snippet, isOwner, selected, onSelect }: Props) 
               </button>
               {isOwner && isSelected && !isCurrent && (
                 <div className="px-3 pb-2">
-                  <Button size="sm" variant="primary" className="w-full justify-center" loading={restore.isPending} onClick={() => restore.mutate(v.version)}>
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    className="w-full justify-center"
+                    loading={restore.isPending}
+                    onClick={() => restore.mutate(v.version)}
+                  >
                     <RotateCcw className="h-3.5 w-3.5" /> Restore this version
                   </Button>
                 </div>

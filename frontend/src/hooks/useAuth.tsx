@@ -51,7 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user: me.data ?? null,
       isLoading: hasToken && me.isLoading,
-      login: async (identifier, password) => afterAuth((await api.auth.login(identifier, password)).token),
+      login: async (identifier, password) =>
+        afterAuth((await api.auth.login(identifier, password)).token),
       register: async (data) => afterAuth((await api.auth.register(data)).token),
       logout: () => {
         tokenStore.clear();
