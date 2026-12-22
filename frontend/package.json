@@ -1,6 +1,6 @@
 {
   "name": "@codecanvas/frontend",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": true,
   "description": "CodeCanvas web app: explore, edit and fork code snippets and live UI components.",
   "type": "module",
